@@ -163,3 +163,121 @@ def test_pages_report_an_unreachable_api_instead_of_doing_nothing():
 def test_customer_page_has_a_list_of_all_requests():
     html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
     assert 'id="paneRequests"' in html and "authed('/tickets')" in html
+
+
+# ---------- the Muse look (T13-4): one shared theme, no colors scattered in pages ----------
+OLD_HEX = ["#2b5c8f", "#f8f9fa", "#2c3e50", "#64748b", "#cbd5e1", "#e2e8f0", "#e8edf3", "#f1f5f9"]
+
+
+def test_theme_defines_the_muse_colors_and_shapes():
+    css = (REPO / "web" / "theme.css").read_text(encoding="utf-8")
+    for token in [
+        "--primary: #0064d4",
+        "--bg: #fcfcfc",
+        "--text: #111112",
+        "--surface: #f3f4f5",
+        "--field: rgba(0, 0, 0, 0.05)",
+        "--r-field: 20px",
+        "--r-pill: 999px",
+    ]:
+        assert token in css, token
+
+
+@pytest.mark.parametrize("page", ["index.html", "handyman.html", "admin.html"])
+def test_pages_load_the_theme_after_their_own_styles(page):
+    html = (REPO / "web" / page).read_text(encoding="utf-8")
+    style_end = html.index("</style>")
+    assert html.index('href="theme.css') > style_end
+    head = html[: html.index("</head>")]
+    for old in OLD_HEX:
+        assert old not in head.lower(), f"{page} still has {old}"
+
+
+def test_shared_files_use_theme_colors():
+    for name in ["messages.css", "i18n.js"]:
+        text = (REPO / "web" / name).read_text(encoding="utf-8").lower()
+        for old in OLD_HEX:
+            assert old not in text, f"{name} still has {old}"
+
+
+def test_web_image_ships_the_theme():
+    dockerfile = (REPO / "web" / "Dockerfile").read_text(encoding="utf-8")
+    assert "*.css" in dockerfile
+
+
+def test_navigation_is_an_icon_rail_on_the_left():
+    css = (REPO / "web" / "theme.css").read_text(encoding="utf-8")
+    rail = css[css.index(".tabs {") : css.index(".tab {")]
+    assert "position: fixed" in rail and "left: 0" in rail and "flex-direction: column" in rail
+    for tab in [
+        "tabChat",
+        "tabMsgs",
+        "tabRequests",
+        "tabProfile",
+        "tabJobs",
+        "tabAi",
+        "tabTickets",
+        "tabHandymen",
+    ]:
+        assert f"#{tab}::before" in css, tab
+    i18n = (REPO / "web" / "i18n.js").read_text(encoding="utf-8")
+    assert "aria-label" in i18n  # the words stay available as labels and tooltips
+
+
+@pytest.mark.parametrize(
+    ("page", "ids"),
+    [
+        ("index.html", ["create", "newRequest", "logoutBtn"]),
+        ("handyman.html", ["logoutBtn"]),
+        ("admin.html", ["logoutBtn"]),
+    ],
+)
+def test_actions_live_in_the_rail_and_the_developer_profile_block_is_gone(page, ids):
+    html = (REPO / "web" / page).read_text(encoding="utf-8")
+    rail = html[
+        html.index('<div class="tabs">') : html.index("</div>", html.index('<div class="tabs">'))
+    ]
+    for i in ids:
+        assert f'id="{i}"' in rail, (page, i)
+    assert "Profile (GET /me)" not in html and "Refresh token" not in html.split("<script")[0]
+
+
+def test_chat_opens_with_a_greeting_and_the_input_sits_at_the_bottom():
+    html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
+    assert '<body class="chat-layout">' in html
+    assert 'id="who"' not in html  # the user name is no longer shown
+    assert "function greeting()" in html and "addBubble(greeting())" in html
+    css = (REPO / "web" / "theme.css").read_text(encoding="utf-8")
+    assert "body.chat-layout #chat {" in css and "body.chat-layout #composer {" in css
+    zh = (REPO / "web" / "i18n.js").read_text(encoding="utf-8")
+    assert "你想改善或修理家里的哪些地方" in zh
+
+
+def test_greeting_uses_the_customers_name():
+    html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
+    assert "Hi {name}! I am your Alche Home assistant" in html
+    assert "display_name" in html[html.index("const nameFrom") : html.index("function greeting")]
+    zh = (REPO / "web" / "i18n.js").read_text(encoding="utf-8")
+    assert "你好，{name}！" in zh
+
+
+def test_page_titles_are_the_short_brand_ready_for_a_logo():
+    expected = {"index.html": "Alche", "handyman.html": "Alche Pro", "admin.html": "Alche Ops"}
+    for page, name in expected.items():
+        html = (REPO / "web" / page).read_text(encoding="utf-8")
+        h1 = html[html.index('<h1 class="brand">') : html.index("</h1>")]
+        assert '<span class="brand-name">Alche</span>' in h1, page
+        assert 'class="logo"' in h1 and "<svg" in h1, page  # the mark sits next to the name
+        assert f"<title>{name}</title>" in html, page
+        assert 'rel="icon"' in html and "logo.svg" in html, page
+
+
+def test_logo_and_wordmark_font_are_shipped_with_the_web_image():
+    web = REPO / "web"
+    assert (web / "logo.svg").read_text(encoding="utf-8").startswith("<svg")
+    assert (web / "fonts" / "fraunces-latin.woff2").stat().st_size > 10_000
+    assert (web / "fonts" / "OFL-Fraunces.txt").is_file()  # the font's license
+    dockerfile = (web / "Dockerfile").read_text(encoding="utf-8")
+    assert "*.svg" in dockerfile and "fonts" in dockerfile
+    css = (web / "theme.css").read_text(encoding="utf-8")
+    assert 'font-family: "Fraunces"' in css and "fonts/fraunces-latin.woff2" in css

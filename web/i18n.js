@@ -37,8 +37,13 @@
     'Start over for a different problem': '为另一个问题重新开始',
     'Profile (GET /me)': '个人资料（GET /me）', 'Refresh token': '刷新令牌',
     'Photo': '照片', 'Attach photos (up to 3)': '添加照片（最多 3 张）',
+    'What would you like to improve or fix?': '你想改善或修理什么？',
     'Describe your home repair problem...': '描述你的家庭维修问题……',
-    'Signed in': '已登录', 'Token refreshed': '令牌已刷新',
+    'Signed in': '已登录',
+    'Hi {name}! I am your Alche Home assistant. What would you like to improve or fix in your home? Tell me about it, or send a photo.':
+      '你好，{name}！我是 Alche Home 助手。你想改善或修理家里的哪些地方？可以直接描述，也可以发一张照片。',
+    'Hi! I am your Alche Home assistant. What would you like to improve or fix in your home? Tell me about it, or send a photo.':
+      '你好！我是 Alche Home 助手。你想改善或修理家里的哪些地方？可以直接描述，也可以发一张照片。', 'Token refreshed': '令牌已刷新',
     'Session expired, please sign in again': '登录已过期，请重新登录',
     'Photo unavailable': '照片不可用', 'Attached photo': '已附照片', 'Remove': '移除',
     'Repair request #{n}': '维修请求 #{n}', 'Type': '类型', 'When': '时间', 'ZIP': '邮编',
@@ -97,7 +102,7 @@
     'Job #{n} · {cat} · ZIP {zip} · {status}': '工单 #{n} · {cat} · 邮编 {zip} · {status}',
     'Translated from the original': '译自原文', 'Show original': '显示原文', 'Show translation': '显示译文',
     // ---- handyman app ----
-    'Alche Home Pro': 'Alche Home 师傅端',
+    'Alche Pro': 'Alche 师傅端',
     'Log in with your handyman account. Need an account? Ask Alche Home ops for an invite link.':
       '请使用师傅账号登录。还没有账号？请向 Alche Home 运营人员索取邀请链接。',
     'Welcome! Choose a password (at least 10 characters) to finish setting up your account.':
@@ -152,7 +157,7 @@
     'Declined job #{n}.': '已拒绝工单 #{n}。',
     '({n}) New job offer - ': '（{n}）新的工单邀请 - ',
     // ---- ops page ----
-    'Alche Home Ops': 'Alche Home 运营后台', 'Unmatched': '未匹配',
+    'Alche Ops': 'Alche 运营后台', 'Unmatched': '未匹配',
     'Waiting for a reply (matching)': '等待回复（匹配中）', 'Tickets': '工单',
     'Handymen': '师傅', 'Add a handyman': '添加师傅', 'Display name': '显示名称',
     'Create and get invite link': '创建并获取邀请链接',
@@ -289,6 +294,11 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(translateTextNode);
     root.querySelectorAll('[placeholder],[title]').forEach(translateAttrs);
+    // The navigation rail shows icons only; the words become tooltips and screen-reader labels.
+    document.querySelectorAll('.tabs .tab').forEach(b => {
+      const t = [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join('').trim();
+      if (t) { b.title = t; b.setAttribute('aria-label', t); }
+    });
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     const btn = document.getElementById('langBtn');
     if (btn) btn.textContent = lang === 'zh' ? 'English' : '中文';
@@ -328,7 +338,7 @@
     btn.type = 'button';
     btn.setAttribute('data-notranslate', '');
     btn.style.cssText = 'position:fixed;top:10px;right:10px;z-index:50;width:auto;margin:0;' +
-      'padding:6px 12px;background:#fff;color:#2b5c8f;border:1px solid #2b5c8f;border-radius:6px;' +
+      'padding:6px 12px;background:#fff;color:var(--primary);border:1px solid var(--primary);border-radius:6px;' +
       'font-weight:600;cursor:pointer;font-family:inherit';
     btn.onclick = () => {
       const next = lang === 'zh' ? 'en' : 'zh';

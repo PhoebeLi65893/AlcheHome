@@ -1,0 +1,4 @@
+Fraunces is a variable font by Undercase Type (Phaedra Charles, Flavia Zimbardi) and
+Undercase Type contributors, licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). It is used here for the "Alche" wordmark.
+Source: https://github.com/undercasetype/Fraunces

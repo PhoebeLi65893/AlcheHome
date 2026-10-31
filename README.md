@@ -246,3 +246,13 @@ API: `GET/PUT /me/profile`, `POST /me/profile/phone`, `POST /me/profile/phone/ve
 that passes CI is released automatically by `.github/workflows/deploy.yml` (`deploy/release.sh`): images, database
 migrations, a new API revision tested before it gets traffic, automatic rollback, then the web pages. The result
 is one public address: `/` for customers, `/handyman.html` for handymen, `/admin.html` for ops.
+
+## T13-4: the Muse look
+
+All three pages (customer, handyman, ops) share one stylesheet, `web/theme.css`, modelled on muse.ai: off-white page,
+near-black text, one blue (`--primary`), soft grey rounded fields and pill buttons in a single centered column. Change a
+color or shape there once and every page follows. Muse's logo, name and artwork are not used.
+
+**Logo:** `web/logo.svg` is the Alche mark (a house whose roof is the letter A, two connected dots for the customer and
+the handyman, and a spark for the finished home). The wordmark uses the Fraunces font (`web/fonts`, SIL Open Font
+License), served from our own files. The same SVG is inlined in the page titles (`.brand`) and used as the favicon.

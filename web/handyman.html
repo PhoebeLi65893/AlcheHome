@@ -3,50 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alche Home Pro</title>
-<link rel="stylesheet" href="messages.css?v=16">
+<title>Alche Pro</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="messages.css?v=21">
 <style>
-body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f8f9fa;color:#2c3e50;margin:0}
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0}
 main{max-width:860px;margin:30px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.06)}
-h1{color:#2b5c8f;margin:0 0 6px}h2{font-size:1.05rem;margin:18px 0 6px;color:#2b5c8f}
-button,input,select,textarea{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #cbd5e1;box-sizing:border-box}
-button{background:#2b5c8f;color:#fff;border:none;cursor:pointer;font-weight:600}
-button.alt{background:#fff;color:#2b5c8f;border:1px solid #2b5c8f}
+h1{color:var(--primary);margin:0 0 6px}h2{font-size:1.05rem;margin:18px 0 6px;color:var(--primary)}
+button,input,select,textarea{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid var(--line);box-sizing:border-box}
+button{background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:600}
+button.alt{background:#fff;color:var(--primary);border:1px solid var(--primary)}
 button:hover{opacity:.9}button:disabled{opacity:.5;cursor:default}
-button.danger{background:#fff;color:#b42318;border:1px solid #b42318}
-#msg{color:#b42318;min-height:1.4em;margin:4px 0}
+button.danger{background:#fff;color:var(--danger);border:1px solid var(--danger)}
+#msg{color:var(--danger);min-height:1.4em;margin:4px 0}
 .hide{display:none}
 .auth input{display:block;width:100%;margin:6px 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .tabs{display:flex;gap:6px;margin:12px 0}
-.tab{background:#fff;color:#2b5c8f;border:1px solid #2b5c8f}
-.tab.active{background:#2b5c8f;color:#fff}
+.tab{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+.tab.active{background:var(--primary);color:#fff}
 .tab .badge{margin-left:4px}
-.job{border:1px solid #e2e8f0;border-left:4px solid #2b5c8f;border-radius:8px;padding:12px 14px;margin:8px 0}
-.job.offer{border-left-color:#d97706;background:#fffbeb}
-.job .head{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:#2b5c8f;flex-wrap:wrap}
-.job .meta{color:#64748b;font-size:.86rem;margin:3px 0}
+.job{border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:8px;padding:12px 14px;margin:8px 0}
+.job.offer{border-left-color:var(--warn);background:var(--warn-soft)}
+.job .head{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--primary);flex-wrap:wrap}
+.job .meta{color:var(--muted);font-size:.86rem;margin:3px 0}
 .job .buttons{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.status{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:10px;background:#e8f0f9;color:#2b5c8f}
-.empty{color:#94a3b8;text-align:center;margin:24px 0}
-.ai-log{height:300px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.status{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--primary-soft);color:var(--primary)}
+.empty{color:var(--faint);text-align:center;margin:24px 0}
+.ai-log{height:300px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .ai-log .m{max-width:82%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
-.ai-log .USER{align-self:flex-end;background:#2b5c8f;color:#fff}
-.ai-log .BOT{align-self:flex-start;background:#e8edf3}
+.ai-log .USER{align-self:flex-end;background:var(--primary);color:#fff}
+.ai-log .BOT{align-self:flex-start;background:var(--surface)}
 .ai-row{display:flex;gap:8px;margin-top:8px}.ai-row input{flex:1;margin:0}
-.banner{background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:8px;padding:8px 12px;margin:0 0 10px}
+.banner{background:var(--warn-soft);border:1px solid var(--warn);color:var(--warn);border-radius:8px;padding:8px 12px;margin:0 0 10px}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 10px}
 #paneProfile label{display:block;font-weight:600;margin:12px 0 4px}
 #paneProfile label.inline,#paneProfile .checks label{display:flex;gap:6px;align-items:center;font-weight:400}
 #paneProfile input[type=text],#paneProfile input[type=tel]{width:100%}
-.hint{color:#64748b;font-size:.85rem}
-.draft{margin-top:10px;border:1px dashed #2b5c8f;border-radius:8px;padding:10px;background:#f8fbff}
+.hint{color:var(--muted);font-size:.85rem}
+.draft{margin-top:10px;border:1px dashed var(--primary);border-radius:8px;padding:10px;background:var(--surface)}
 .draft textarea{width:100%;min-height:70px}
 </style>
+<link rel="stylesheet" href="theme.css?v=21">
 </head>
 <body>
 <main>
-<h1>Alche Home Pro</h1>
+<h1 class="brand"><svg class="logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><path class="ln" d="M5 21 L20 7 L35 21" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="ln" d="M9.5 19.5 V32 a2.5 2.5 0 0 0 2.5 2.5 H28 a2.5 2.5 0 0 0 2.5-2.5 V19.5" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="fl" cx="15" cy="26" r="2.6"/><circle class="fl" cx="25" cy="26" r="2.6"/><path class="ln" d="M17.8 26 H22.2" fill="none" stroke-width="2.4" stroke-linecap="round"/><path class="sp" d="M33 2 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5-4 l-4-1.5 l4-1.5 z"/></svg><span class="brand-name">Alche</span><span class="brand-sub">Pro</span></h1>
 <p id="msg"></p>
 
 <section id="signedOut" class="auth">
@@ -64,12 +66,13 @@ button.danger{background:#fff;color:#b42318;border:1px solid #b42318}
 </section>
 
 <section id="signedIn" class="hide">
-  <div class="top"><strong id="who"></strong><button class="alt" onclick="logout()">Log out</button></div>
+  <div class="top"><strong id="who"></strong></div>
   <div class="tabs">
     <button id="tabJobs" class="tab active" onclick="showTab('jobs')">Jobs</button>
     <button id="tabMsgs" class="tab" onclick="showTab('msgs')">Messages <span id="msgBadge" class="badge hide"></span></button>
     <button id="tabAi" class="tab" onclick="showTab('ai')">Assistant</button>
     <button id="tabProfile" class="tab" onclick="showTab('profile')">Profile</button>
+    <button id="logoutBtn" class="tab" onclick="logout()">Log out</button>
   </div>
   <div id="profileBanner" class="banner hide"></div>
 
@@ -126,9 +129,9 @@ button.danger{background:#fff;color:#b42318;border:1px solid #b42318}
 </section>
 </main>
 
-<script src="config.js?v=17"></script>
-<script src="i18n.js?v=16"></script>
-<script src="messages.js?v=16"></script>
+<script src="config.js?v=21"></script>
+<script src="i18n.js?v=21"></script>
+<script src="messages.js?v=21"></script>
 <script>
 // Dev-only: tokens live in sessionStorage, like the other pages.
 const API = window.API_BASE || 'http://localhost:8000';
@@ -280,7 +283,7 @@ async function loadJobs() {
   const fill = (id, list, kind, empty) => $(id).replaceChildren(...(list.length ? list.map(j => jobCard(j, kind)) : [el('p', 'empty', empty)]));
   // Tell the handyman about new offers even when this tab is in the background.
   const n = jobsCache.offers.length;
-  document.title = (n ? _('({n}) New job offer - ', { n }) : '') + _('Alche Home Pro');
+  document.title = (n ? _('({n}) New job offer - ', { n }) : '') + _('Alche Pro');
   fill('offers', jobsCache.offers, 'offer', _('No open offers right now.'));
   fill('active', jobsCache.active, 'active', _('No active jobs.'));
   fill('past', jobsCache.past, 'past', _('Nothing yet.'));

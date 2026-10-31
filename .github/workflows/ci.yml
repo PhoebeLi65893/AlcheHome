@@ -60,8 +60,8 @@ jobs:
         run: |
           docker run -d --name web -p 8080:8080 -e API_BASE=https://api.example.test alche-web
           for _ in $(seq 1 15); do curl -fs localhost:8080/healthz && break; sleep 2; done
-          curl -fs localhost:8080/ | grep -q "Alche Home"
-          curl -fs localhost:8080/handyman.html | grep -q "Alche Home Pro"
+          curl -fs localhost:8080/ | grep -q 'class="brand"'
+          curl -fs localhost:8080/handyman.html | grep -q "Alche Pro"
           curl -fs localhost:8080/config.js | grep -q "https://api.example.test"
 
   release-script:

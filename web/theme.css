@@ -1,0 +1,650 @@
+/*
+ * Alche Home look: the colors, type and shapes of the Muse app (muse.ai) — an off-white page,
+ * near-black text, one clear blue, soft grey fields and fully rounded pill buttons.
+ * Every page loads this last, so the look is changed here and nowhere else.
+ * Muse's logo, name and artwork are not used.
+ */
+:root {
+  /* colors (from muse.ai) */
+  --primary: #0064d4;
+  --primary-hover: #0057bd;
+  --primary-soft: rgba(0, 100, 212, 0.1);
+  --bg: #fcfcfc;
+  --surface: #f3f4f5;
+  --field: rgba(0, 0, 0, 0.05);
+  --text: #111112;
+  --muted: rgba(0, 4, 9, 0.59);
+  --faint: rgba(0, 7, 17, 0.37);
+  --line: rgba(0, 0, 0, 0.1);
+  --danger: #d92d20;
+  --danger-soft: #fdecea;
+  --ok: #1a7f37;
+  --warn: #b45309;
+  --warn-soft: #fff6e5;
+  /* shape */
+  --r-field: 20px;
+  --r-card: 24px;
+  --r-pill: 999px;
+  --control-h: 44px;
+  --field-h: 54px;
+  /* type */
+  --font: "Optimistic", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* One centered column, no card around it: the page itself is the surface. */
+main {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+h1 {
+  color: var(--text);
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-align: center;
+  margin: 8px 0 18px;
+}
+
+/* ---- the Alche mark and wordmark ---- */
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/fraunces-latin.woff2") format("woff2");
+}
+
+h1.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  font-size: 2.2rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.brand .logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.brand .logo .ln {
+  stroke: var(--primary);
+}
+
+.brand .logo .fl {
+  fill: var(--primary);
+}
+
+.brand .logo .sp {
+  fill: #f5a524;
+}
+
+.brand-sub {
+  align-self: flex-end;
+  margin-bottom: 4px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+h2 {
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin: 24px 0 8px;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+a {
+  color: var(--primary);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 22px 0;
+}
+
+pre {
+  background: var(--surface);
+  border-radius: var(--r-field);
+}
+
+summary {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+#msg {
+  color: var(--danger);
+  text-align: center;
+}
+
+.hint,
+.dim {
+  color: var(--muted);
+}
+
+.empty,
+.msgs-empty {
+  color: var(--faint);
+}
+
+/* ---- buttons: fully rounded, blue primary, soft grey secondary ---- */
+button {
+  font: inherit;
+  font-weight: 500;
+  height: auto;
+  min-height: var(--control-h);
+  padding: 8px 20px;
+  line-height: 1.2;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: #fff;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 1;
+  background: var(--primary-hover);
+}
+
+button:disabled {
+  opacity: 1;
+  background: rgba(0, 100, 212, 0.3);
+  cursor: default;
+}
+
+button.alt {
+  background: var(--field);
+  color: var(--text);
+  border: 0;
+}
+
+button.alt:hover {
+  background: rgba(0, 0, 0, 0.09);
+}
+
+button.alt:disabled {
+  background: var(--field);
+  color: var(--faint);
+}
+
+button.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 0;
+}
+
+/* ---- fields: soft grey, 20px corners, no border ---- */
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--field);
+  border: 0;
+  border-radius: var(--r-field);
+  padding: 0 16px;
+  min-height: var(--field-h);
+}
+
+textarea {
+  padding: 14px 16px;
+  min-height: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 0;
+}
+
+input[type="checkbox"] {
+  min-height: 0;
+  accent-color: var(--primary);
+}
+
+/* rows of controls wrap instead of running off the screen */
+.top,
+.actions,
+.buttons,
+.row {
+  flex-wrap: wrap;
+}
+
+select {
+  max-width: 100%;
+}
+
+/* ---- navigation: an icon rail on the left, like Muse ---- */
+.tabs {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 40;
+  width: 72px;
+  margin: 0;
+  padding: 72px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  box-sizing: border-box;
+}
+
+/* The content makes room for the rail while someone is signed in. */
+body:has(#signedIn:not(.hide)) main,
+body:has(#panel:not(.hide)) main {
+  max-width: 720px;
+  padding-left: 92px;
+}
+
+.tab {
+  position: relative;
+  border: 0;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0;          /* the words stay for screen readers and tooltips; only the icon shows */
+  line-height: 0;
+  overflow: visible;
+}
+
+.tab::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+}
+
+.tab:hover {
+  background: var(--field);
+  color: var(--text);
+}
+
+.tab.active,
+.tab.active:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.tab .badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  min-width: 16px;
+  padding: 1px 5px;
+}
+
+#tabChat::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M7.9%2020A9%209%200%201%200%204%2016.1L2%2022Z%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M7.9%2020A9%209%200%201%200%204%2016.1L2%2022Z%22/%3E%3C/svg%3E"); }
+#tabMsgs::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M14%209a2%202%200%200%201-2%202H6l-4%204V4a2%202%200%200%201%202-2h8a2%202%200%200%201%202%202z%22/%3E%3Cpath%20d=%22M18%209h2a2%202%200%200%201%202%202v11l-4-4h-6a2%202%200%200%201-2-2v-1%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M14%209a2%202%200%200%201-2%202H6l-4%204V4a2%202%200%200%201%202-2h8a2%202%200%200%201%202%202z%22/%3E%3Cpath%20d=%22M18%209h2a2%202%200%200%201%202%202v11l-4-4h-6a2%202%200%200%201-2-2v-1%22/%3E%3C/svg%3E"); }
+#tabRequests::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%228%22%20y=%222%22%20width=%228%22%20height=%224%22%20rx=%221%22/%3E%3Cpath%20d=%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22/%3E%3Cpath%20d=%22M12%2011h4M12%2016h4M8%2011h.01M8%2016h.01%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%228%22%20y=%222%22%20width=%228%22%20height=%224%22%20rx=%221%22/%3E%3Cpath%20d=%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22/%3E%3Cpath%20d=%22M12%2011h4M12%2016h4M8%2011h.01M8%2016h.01%22/%3E%3C/svg%3E"); }
+#tabProfile::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M19%2021v-2a4%204%200%200%200-4-4H9a4%204%200%200%200-4%204v2%22/%3E%3Ccircle%20cx=%2212%22%20cy=%227%22%20r=%224%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M19%2021v-2a4%204%200%200%200-4-4H9a4%204%200%200%200-4%204v2%22/%3E%3Ccircle%20cx=%2212%22%20cy=%227%22%20r=%224%22/%3E%3C/svg%3E"); }
+#tabJobs::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222%22%20y=%227%22%20width=%2220%22%20height=%2214%22%20rx=%222%22/%3E%3Cpath%20d=%22M16%2021V5a2%202%200%200%200-2-2h-4a2%202%200%200%200-2%202v16%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%222%22%20y=%227%22%20width=%2220%22%20height=%2214%22%20rx=%222%22/%3E%3Cpath%20d=%22M16%2021V5a2%202%200%200%200-2-2h-4a2%202%200%200%200-2%202v16%22/%3E%3C/svg%3E"); }
+#tabAi::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203l1.8%205.2L19%2010l-5.2%201.8L12%2017l-1.8-5.2L5%2010l5.2-1.8z%22/%3E%3Cpath%20d=%22M19%203v4M17%205h4%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M12%203l1.8%205.2L19%2010l-5.2%201.8L12%2017l-1.8-5.2L5%2010l5.2-1.8z%22/%3E%3Cpath%20d=%22M19%203v4M17%205h4%22/%3E%3C/svg%3E"); }
+#tabTickets::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%228%22%20y=%222%22%20width=%228%22%20height=%224%22%20rx=%221%22/%3E%3Cpath%20d=%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22/%3E%3Cpath%20d=%22M12%2011h4M12%2016h4M8%2011h.01M8%2016h.01%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Crect%20x=%228%22%20y=%222%22%20width=%228%22%20height=%224%22%20rx=%221%22/%3E%3Cpath%20d=%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22/%3E%3Cpath%20d=%22M12%2011h4M12%2016h4M8%2011h.01M8%2016h.01%22/%3E%3C/svg%3E"); }
+#tabHandymen::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22/%3E%3Ccircle%20cx=%229%22%20cy=%227%22%20r=%224%22/%3E%3Cpath%20d=%22M22%2021v-2a4%204%200%200%200-3-3.87M16%203.13a4%204%200%200%201%200%207.75%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22/%3E%3Ccircle%20cx=%229%22%20cy=%227%22%20r=%224%22/%3E%3Cpath%20d=%22M22%2021v-2a4%204%200%200%200-3-3.87M16%203.13a4%204%200%200%201%200%207.75%22/%3E%3C/svg%3E"); }
+
+
+/* Actions in the rail: the main one is solid blue, log out sits at the very bottom. */
+.tab.primary,
+.tab.primary:hover {
+  background: var(--primary);
+  color: #fff;
+  margin-top: 14px;
+}
+
+.tab.primary:hover {
+  background: var(--primary-hover);
+}
+
+#logoutBtn {
+  margin-top: auto;
+}
+
+#create::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%2210%22/%3E%3Cpath%20d=%22M8%2012h8M12%208v8%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Ccircle%20cx=%2212%22%20cy=%2212%22%20r=%2210%22/%3E%3Cpath%20d=%22M8%2012h8M12%208v8%22/%3E%3C/svg%3E"); }
+#newRequest::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8z%22/%3E%3Cpath%20d=%22M14%202v6h6M12%2018v-6M9%2015h6%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M14%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8z%22/%3E%3Cpath%20d=%22M14%202v6h6M12%2018v-6M9%2015h6%22/%3E%3C/svg%3E"); }
+#logoutBtn::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M9%2021H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2h4%22/%3E%3Cpath%20d=%22M16%2017l5-5-5-5M21%2012H9%22/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M9%2021H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2h4%22/%3E%3Cpath%20d=%22M16%2017l5-5-5-5M21%2012H9%22/%3E%3C/svg%3E"); }
+/* ---- cards: soft grey surface, large corners, no outline ---- */
+.ticket,
+.job,
+.draft,
+.banner,
+.addbox {
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--r-card);
+  padding: 16px 18px;
+  color: var(--text);
+}
+
+.job.offer {
+  background: var(--warn-soft);
+}
+
+.banner {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.ticket .head,
+.job .head {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.ticket .status,
+.status,
+.pill {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
+  font-weight: 500;
+}
+
+.ticket .status.CANCELLED {
+  background: var(--field);
+  color: var(--muted);
+}
+
+.pill.APPROVED {
+  background: rgba(26, 127, 55, 0.12);
+  color: var(--ok);
+}
+
+.ticket dt,
+.job .meta,
+.meta {
+  color: var(--muted);
+}
+
+.ticket button,
+.job button,
+.picker button {
+  min-height: 36px;
+  padding: 6px 16px;
+  font-size: 0.9rem;
+}
+
+.picker {
+  border-top: 1px solid var(--line);
+}
+
+.picker .star {
+  color: var(--ok);
+}
+
+/* A ticket card inside a grey bubble stays readable. */
+.bubble .ticket {
+  background: var(--bg);
+}
+
+/* ---- chat: blue pills for you, grey for the other side ---- */
+#chat,
+.ai-log {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 0;
+}
+
+.bubble,
+.ai-log .m,
+.tmsg,
+.msgs-body .bubble {
+  border-radius: 20px;
+}
+
+.USER,
+.ai-log .USER,
+.msgs-body .bubble.mine,
+.tmsg.CUSTOMER {
+  background: var(--primary);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+
+.BOT,
+.ai-log .BOT,
+.msgs-body .bubble.theirs,
+.tmsg.HANDYMAN {
+  background: var(--surface);
+  color: var(--text);
+  border-bottom-left-radius: 6px;
+}
+
+.EMERGENCY {
+  background: var(--danger-soft);
+  border: 0;
+  color: var(--danger);
+}
+
+.photos img {
+  border-radius: 16px;
+}
+
+#composer input,
+.ai-row input {
+  border-radius: var(--r-pill);
+  min-width: 0;
+  flex: 1;
+}
+
+#composer button {
+  width: auto;
+  min-width: 0;
+  padding: 8px 16px;
+}
+
+/* ---- messages view ---- */
+.msgs {
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.msgs-list {
+  background: var(--surface);
+  border-right: 0;
+}
+
+.msgs-row {
+  border-bottom: 0;
+  color: var(--text);
+}
+
+.msgs-row:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.msgs-row.active {
+  background: var(--primary-soft);
+}
+
+.msgs-row .avatar {
+  background: var(--primary);
+}
+
+.msgs-head,
+.msgs-composer {
+  border-color: var(--line);
+}
+
+.msgs-job {
+  background: var(--surface);
+  color: var(--muted);
+  border-bottom: 0;
+}
+
+.msgs-composer textarea {
+  border-radius: var(--r-field);
+  min-height: 44px;
+}
+
+.msgs-head .back {
+  background: var(--field);
+  color: var(--text);
+  border: 0;
+}
+
+.closed {
+  background: var(--field);
+  color: var(--muted);
+}
+
+/* ---- the language button ---- */
+#langBtn {
+  min-height: 36px;
+  padding: 6px 14px;
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 0 !important;
+  border-radius: var(--r-pill) !important;
+  font-weight: 500 !important;
+}
+
+/* ---- customer chat: it fills the screen, the input stays at the bottom ---- */
+body.chat-layout:has(#signedIn:not(.hide)) main {
+  box-sizing: border-box;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-top: 12px;
+  padding-bottom: 16px;
+}
+
+body.chat-layout:has(#signedIn:not(.hide)) h1 {
+  flex: none;
+  font-size: 1.6rem;
+  margin: 4px 0 8px;
+}
+
+body.chat-layout:has(#signedIn:not(.hide)) .brand .logo {
+  width: 34px;
+  height: 34px;
+}
+
+body.chat-layout #signedIn:not(.hide) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.chat-layout #paneChat:not(.hide) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body.chat-layout #paneRequests:not(.hide),
+body.chat-layout #paneProfile:not(.hide),
+body.chat-layout #paneMsgs:not(.hide) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+body.chat-layout #chat {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+body.chat-layout #previews,
+body.chat-layout #composer {
+  flex: none;
+}
+
+body.chat-layout #composer {
+  padding-top: 10px;
+  background: var(--bg);
+}
+
+@media (max-width: 480px) {
+  #composer {
+    flex-wrap: wrap;
+  }
+
+  #composer input {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  main {
+    padding: 20px 16px 48px;
+  }
+
+  h1 {
+    font-size: 1.7rem;
+  }
+}

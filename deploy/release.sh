@@ -69,9 +69,9 @@ smoke_api() { # base url
 
 smoke_web() { # base url, expected api url
   local base="$1" api="$2"
-  wait_for "$base/" 'Alche Home' "web page" || return 1
+  wait_for "$base/" 'class="brand"' "web page" || return 1
   wait_for "$base/config.js" "$api" "web config points at the API" || return 1
-  wait_for "$base/handyman.html" 'Alche Home Pro' "handyman page" || return 1
+  wait_for "$base/handyman.html" 'Alche Pro' "handyman page" || return 1
 }
 
 previous_revision() {

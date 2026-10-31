@@ -3,73 +3,75 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alche Home</title>
-<link rel="stylesheet" href="messages.css?v=16">
+<title>Alche</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="messages.css?v=21">
 <style>
-body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f8f9fa;color:#2c3e50;margin:0}
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0}
 main{max-width:620px;margin:40px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.06)}
-h1{color:#2b5c8f;margin:0 0 6px}
-button,input{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid #cbd5e1;width:100%;box-sizing:border-box;margin:4px 0}
-button{background:#2b5c8f;color:#fff;border:none;cursor:pointer;font-weight:600}
-button.alt{background:#fff;color:#2b5c8f;border:1px solid #2b5c8f}
+h1{color:var(--primary);margin:0 0 6px}
+button,input{font:inherit;padding:10px 14px;border-radius:6px;border:1px solid var(--line);width:100%;box-sizing:border-box;margin:4px 0}
+button{background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:600}
+button.alt{background:#fff;color:var(--primary);border:1px solid var(--primary)}
 button:hover{opacity:.9}button:disabled{opacity:.5;cursor:default}
 .row{display:flex;gap:8px}.row button{width:auto;flex:1}
-#msg{color:#b42318;min-height:1.4em;margin:4px 0}
-pre{background:#f1f5f9;padding:12px;border-radius:6px;overflow:auto;font-size:.85rem}
-hr{border:none;border-top:1px solid #e2e8f0;margin:18px 0}
+#msg{color:var(--danger);min-height:1.4em;margin:4px 0}
+pre{background:var(--surface);padding:12px;border-radius:6px;overflow:auto;font-size:.85rem}
+hr{border:none;border-top:1px solid var(--line);margin:18px 0}
 .hide{display:none}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .top button{width:auto;margin:0}
-details{margin:10px 0}summary{cursor:pointer;color:#2b5c8f;font-weight:600}
-#chat{height:340px;overflow-y:auto;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+details{margin:10px 0}summary{cursor:pointer;color:var(--primary);font-weight:600}
+#chat{height:340px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .bubble{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
-.USER{align-self:flex-end;background:#2b5c8f;color:#fff;border-bottom-right-radius:4px}
-.BOT{align-self:flex-start;background:#e8edf3;border-bottom-left-radius:4px}
-.ticket{margin-top:8px;background:#fff;color:#2c3e50;border:1px solid #cbd5e1;border-left:4px solid #2b5c8f;border-radius:8px;padding:10px 12px;font-weight:400;white-space:normal}
-.ticket .head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#2b5c8f}
-.ticket .status{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:10px;background:#e8f0f9;color:#2b5c8f}
-.ticket .status.CANCELLED{background:#f1f5f9;color:#64748b}
+.USER{align-self:flex-end;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+.BOT{align-self:flex-start;background:var(--surface);border-bottom-left-radius:4px}
+.ticket{margin-top:8px;background:#fff;color:var(--text);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:8px;padding:10px 12px;font-weight:400;white-space:normal}
+.ticket .head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:var(--primary)}
+.ticket .status{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--primary-soft);color:var(--primary)}
+.ticket .status.CANCELLED{background:var(--surface);color:var(--muted)}
 .ticket dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:.88rem}
-.ticket dt{color:#64748b}.ticket dd{margin:0}
+.ticket dt{color:var(--muted)}.ticket dd{margin:0}
 .ticket .summary{margin:6px 0 0;font-size:.92rem}
 .ticket button{width:auto;margin:8px 0 0;padding:6px 12px;font-size:.85rem}
 .top{flex-wrap:wrap}
 .top .actions{display:flex;gap:8px;flex-wrap:wrap}
 .top button{white-space:nowrap}
 .tabs{display:flex;gap:6px;margin:10px 0}
-.tab{width:auto;margin:0;background:#fff;color:#2b5c8f;border:1px solid #2b5c8f}
-.tab.active{background:#2b5c8f;color:#fff}
+.tab{width:auto;margin:0;background:#fff;color:var(--primary);border:1px solid var(--primary)}
+.tab.active{background:var(--primary);color:#fff}
 .tab .badge{margin-left:4px}
-.picker{margin-top:10px;border-top:1px solid #e2e8f0;padding-top:8px}
-.picker .hint{margin:0 0 6px;font-size:.85rem;color:#64748b}
+.picker{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.picker .hint{margin:0 0 6px;font-size:.85rem;color:var(--muted)}
 .picker .buttons{display:flex;gap:8px;flex-wrap:wrap}
-.picker .opt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:.88rem}
+.picker .opt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--surface);font-size:.88rem}
 .picker .opt button{margin:0}
 .thread{max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
 .tmsg{padding:5px 9px;border-radius:10px;font-size:.88rem;max-width:90%;word-wrap:break-word}
-.tmsg.CUSTOMER{align-self:flex-end;background:#2b5c8f;color:#fff}
-.tmsg.HANDYMAN{align-self:flex-start;background:#e8edf3}
+.tmsg.CUSTOMER{align-self:flex-end;background:var(--primary);color:#fff}
+.tmsg.HANDYMAN{align-self:flex-start;background:var(--surface)}
 .picker .buttons input{flex:1;margin:0;width:auto;min-width:0}
-.picker .star{color:#15803d;font-weight:700;font-size:.75rem}
-.EMERGENCY{background:#fdecea;border:2px solid #b42318;color:#7a1b12;font-weight:600;max-width:95%}
+.picker .star{color:var(--ok);font-weight:700;font-size:.75rem}
+.EMERGENCY{background:var(--danger-soft);border:2px solid var(--danger);color:var(--danger);font-weight:600;max-width:95%}
 .pending{opacity:.6;font-style:italic}
-.empty{color:#94a3b8;text-align:center;margin:auto}
+.empty{color:var(--faint);text-align:center;margin:auto}
 #composer{display:flex;gap:8px;margin-top:10px}
 #composer input{margin:0}#composer button{width:90px;margin:0}
 #composer button.alt{width:auto;padding:10px 12px}
 .photos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
-.photos img{max-width:180px;max-height:180px;border-radius:8px;display:block;background:#cbd5e1;cursor:zoom-in}
+.photos img{max-width:180px;max-height:180px;border-radius:8px;display:block;background:var(--line);cursor:zoom-in}
 .photos img.broken{width:120px;height:80px}
 #previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #previews:empty{display:none}
 .preview{position:relative}
-.preview img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;display:block}
+.preview img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block}
 .preview button{position:absolute;top:-8px;right:-8px;width:22px;height:22px;padding:0;margin:0;border-radius:50%;font-size:14px;line-height:22px}
 </style>
+<link rel="stylesheet" href="theme.css?v=21">
 </head>
-<body>
+<body class="chat-layout">
 <main>
-<h1>Alche Home</h1>
+<h1 class="brand"><svg class="logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><path class="ln" d="M5 21 L20 7 L35 21" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="ln" d="M9.5 19.5 V32 a2.5 2.5 0 0 0 2.5 2.5 H28 a2.5 2.5 0 0 0 2.5-2.5 V19.5" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="fl" cx="15" cy="26" r="2.6"/><circle class="fl" cx="25" cy="26" r="2.6"/><path class="ln" d="M17.8 26 H22.2" fill="none" stroke-width="2.4" stroke-linecap="round"/><path class="sp" d="M33 2 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5-4 l-4-1.5 l4-1.5 z"/></svg><span class="brand-name">Alche</span></h1>
 <p id="msg"></p>
 
 <section id="signedOut">
@@ -85,17 +87,14 @@ details{margin:10px 0}summary{cursor:pointer;color:#2b5c8f;font-weight:600}
 </section>
 
 <section id="signedIn" class="hide">
-  <div class="top"><span id="who"></span><span class="actions"><button id="create" onclick="createRequest()" title="Turn this chat into a repair request">Create request</button><button class="alt" onclick="newRequest()" title="Start over for a different problem">New request</button><button class="alt" onclick="logout()">Log out</button></span></div>
-  <details>
-    <summary>Profile (GET /me)</summary>
-    <pre id="profile"></pre>
-    <button class="alt" onclick="refreshNow()">Refresh token</button>
-  </details>
   <div class="tabs">
     <button id="tabChat" class="tab active" onclick="showTab('chat')">Assistant</button>
     <button id="tabMsgs" class="tab" onclick="showTab('msgs')">Messages <span id="msgBadge" class="badge hide"></span></button>
     <button id="tabRequests" class="tab" onclick="showTab('requests')">My requests</button>
     <button id="tabProfile" class="tab" onclick="showTab('profile')">My profile</button>
+    <button id="create" class="tab primary" onclick="createRequest()" title="Turn this chat into a repair request">Create request</button>
+    <button id="newRequest" class="tab" onclick="newRequest()" title="Start over for a different problem">New request</button>
+    <button id="logoutBtn" class="tab" onclick="logout()">Log out</button>
   </div>
   <div id="paneRequests" class="hide">
     <p class="hint">All your repair requests, newest first. Open Messages to talk to your handyman.</p>
@@ -127,16 +126,16 @@ details{margin:10px 0}summary{cursor:pointer;color:#2b5c8f;font-weight:600}
   <div id="composer">
     <input id="file" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
     <button class="alt" type="button" onclick="$('file').click()" title="Attach photos (up to 3)">Photo</button>
-    <input id="text" type="text" maxlength="4000" placeholder="Describe your home repair problem..." autocomplete="off">
+    <input id="text" type="text" maxlength="4000" placeholder="What would you like to improve or fix?" autocomplete="off">
     <button id="send" onclick="sendMessage()">Send</button>
   </div>
   </div>
 </section>
 </main>
 
-<script src="config.js?v=17"></script>
-<script src="i18n.js?v=16"></script>
-<script src="messages.js?v=16"></script>
+<script src="config.js?v=21"></script>
+<script src="i18n.js?v=21"></script>
+<script src="messages.js?v=21"></script>
 <script>
 // Dev-only: tokens live in sessionStorage. Production will use a safer scheme.
 const API = window.API_BASE || 'http://localhost:8000';
@@ -208,8 +207,7 @@ async function refreshNow() {
 
 async function loadProfile() {
   const me = await authed('/me');
-  $('profile').textContent = JSON.stringify(me, null, 2);
-  $('who').textContent = me.display_name || me.email || _('Signed in');
+  userName = nameFrom(me);
   I18N.adopt(me.language);   // the language saved on the account wins over the browser's
 }
 
@@ -409,6 +407,7 @@ async function saveCustomerProfile() {
       method: 'PUT', headers: JSON_HEADERS,
       body: JSON.stringify({ display_name: $('cName').value, home_zip: $('cZip').value })
     }));
+    userName = nameFrom({ display_name: $('cName').value, email: userName });
     msg(_('Profile saved.'));
   } catch (e) { msg(e.status === 422 ? _('Enter a 5-digit ZIP code.') : e.message); }
   $('cSave').disabled = false;
@@ -466,15 +465,23 @@ function addBubble(m, extra, localUrls) {
   return d;
 }
 
+// The assistant always opens the conversation: a hello (by name) and a question about the home.
+let userName = '';
+const nameFrom = me => {
+  const n = (me.display_name || '').trim().split(/\s+/)[0] || (me.email || '').split('@')[0] || '';
+  return n.length > 40 ? n.slice(0, 40) : n;
+};
+function greeting() {
+  const body = userName
+    ? _('Hi {name}! I am your Alche Home assistant. What would you like to improve or fix in your home? Tell me about it, or send a photo.', { name: userName })
+    : _('Hi! I am your Alche Home assistant. What would you like to improve or fix in your home? Tell me about it, or send a photo.');
+  return { sender: 'BOT', body };
+}
+
 async function loadChat() {
   const data = await authed('/chat/messages');
   $('chat').innerHTML = '';
-  if (!data.messages.length) {
-    const e = document.createElement('div');
-    e.className = 'empty';
-    e.textContent = _('No messages yet. Describe the problem or attach a photo.');
-    $('chat').appendChild(e);
-  }
+  addBubble(greeting());
   data.messages.forEach(m => addBubble(m));
 }
 
