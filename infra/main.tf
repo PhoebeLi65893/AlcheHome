@@ -1,5 +1,6 @@
 locals {
-  name = "${var.name_prefix}-${var.environment}"
+  name    = "${var.name_prefix}-${var.environment}"
+  is_prod = var.environment == "prod"
 
   apis = [
     "run.googleapis.com",
@@ -78,7 +79,7 @@ resource "google_sql_database_instance" "pg" {
   name                = "${local.name}-pg"
   region              = var.region
   database_version    = "POSTGRES_16"
-  deletion_protection = false # dev only
+  deletion_protection = local.is_prod # prod: "terraform destroy" refuses to delete the database
 
   settings {
     tier              = var.db_tier
@@ -110,7 +111,7 @@ resource "google_storage_bucket" "media" {
   name                        = "${var.project_id}-${local.name}-media"
   location                    = var.region
   uniform_bucket_level_access = true
-  force_destroy               = true # dev only
+  force_destroy               = !local.is_prod # prod: a bucket that still holds photos is not deleted
   public_access_prevention    = "enforced"
   depends_on                  = [google_project_service.apis]
 }

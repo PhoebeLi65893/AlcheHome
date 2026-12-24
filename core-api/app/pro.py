@@ -261,7 +261,7 @@ def _contents(rows, extra_user: str | None = None) -> list[dict]:
 
 def _ask(contents, note: str, lang: str = "en") -> str | None:
     """The assistant's answer, or None when it is not configured or the call failed."""
-    if not get_settings().gemini_api_key:
+    if not get_settings().ai_available:
         return None
     lang_note = i18n.t(lang, "note_lang")
     try:
@@ -297,7 +297,7 @@ def assistant(ticket_id: uuid.UUID, body: AssistantIn, user: Pro):
     lang = user.get("language")
     reply = _ask(_contents(rows), note, lang)
     if not reply:
-        configured = bool(get_settings().gemini_api_key)
+        configured = get_settings().ai_available
         reply = i18n.t(lang, "pro_fallback" if configured else "pro_unavailable")
     with shared_engine().begin() as conn:
         conn.execute(

@@ -13,6 +13,35 @@
     'Yesterday': '昨天', 'You': '你', 'Request failed': '请求失败', 'Failed to fetch': '无法连接到服务器',
     'Cannot reach the server. Check your connection and try again.': '无法连接到服务器，请检查网络后重试。',
     'Please log in again.': '请重新登录。', 'Customer': '客户',
+    'Enter a valid email address.': '请输入有效的邮箱地址。',
+    'Password must be at least 10 characters.': '密码至少需要 10 位。',
+    'Password must be at most 128 characters.': '密码最多 128 位。',
+    'Please check: {fields}.': '请检查：{fields}。',
+    // ---- password reset (T13-5) ----
+    "Forgot password?": "忘记密码？",
+    "Change password": "修改密码",
+    "Reset password": "重置密码",
+    "Enter the email you sign in with. If it has an account, we'll email you a link to choose a new password.": "输入你用于登录的邮箱。如果该邮箱有账户，我们会发送一封邮件，里面有设置新密码的链接。",
+    "Send reset link": "发送重置链接",
+    "Choose a new password": "设置新密码",
+    "At least 10 characters. You'll be signed out on all your other devices.": "至少 10 位。你在其他设备上的登录会被退出。",
+    "New password (10+ characters)": "新密码（至少 10 位）",
+    "Repeat the new password": "再次输入新密码",
+    "Save new password": "保存新密码",
+    "You'll stay signed in here and be signed out on all your other devices.": "你在这里会保持登录，其他设备上的登录会被退出。",
+    "Current password": "当前密码",
+    "Back to sign in": "返回登录",
+    "Back": "返回",
+    "Log in with your new password": "用新密码登录",
+    "The two passwords do not match.": "两次输入的密码不一致。",
+    "Your password has been changed. Please log in.": "密码已修改，请重新登录。",
+    "Password changed. Your other devices have been signed out.": "密码已修改，其他设备上的登录已退出。",
+    "If that email has an account, we've sent a link to reset the password.": "如果该邮箱有账户，我们已发送重置密码的链接。",
+    "This reset link is invalid or has expired. Please ask for a new one.": "这个重置链接无效或已过期，请重新申请。",
+    "Your current password is not correct.": "当前密码不正确。",
+    "This account has no password yet.": "这个账户还没有设置密码。",
+    "This account signs in with Google and has no password.": "这个账户使用 Google 登录，没有密码。",
+    "This account signs in with Facebook and has no password.": "这个账户使用 Facebook 登录，没有密码。",
     // ---- customer profile and phone numbers ----
     'My profile': '我的资料', 'My requests': '我的请求', 'No requests yet.': '还没有请求。',
     'All your repair requests, newest first. Open Messages to talk to your handyman.':
@@ -251,6 +280,25 @@
     for (const [re, to] of PATTERNS) if (re.test(message)) return message.replace(re, to);
     return message;
   }
+  // Any API error "detail" as readable text. FastAPI answers bad input (HTTP 422) with a list
+  // such as [{loc: ["body", "password"], type: "string_too_short"}]: say which field is wrong.
+  function detail(d) {
+    if (typeof d === 'string') return err(d);
+    if (!Array.isArray(d) || !d.length) return _('Request failed');
+    const msgs = [], other = [];
+    for (const e of d) {
+      const field = (e && e.loc && e.loc[e.loc.length - 1]) || '';
+      const type = (e && e.type) || '';
+      let m = null;
+      if (field === 'email') m = _('Enter a valid email address.');
+      else if (field === 'password' && type === 'string_too_short') m = _('Password must be at least 10 characters.');
+      else if (field === 'password' && type === 'string_too_long') m = _('Password must be at most 128 characters.');
+      if (m) { if (!msgs.includes(m)) msgs.push(m); }
+      else if (field && !other.includes(field)) other.push(String(field));
+    }
+    if (other.length) msgs.push(_('Please check: {fields}.', { fields: other.join(', ') }));
+    return msgs.join(' ');
+  }
   function label(code) { return _(String(code)); }
   function status(code) { return _(String(code)); }
 
@@ -316,7 +364,7 @@
   }
 
   const api = {
-    _, err, label, status, apply, set,
+    _, err, detail, label, status, apply, set,
     lang: () => lang,
     onChange: f => listeners.push(f),
     // Set by each page: saves the choice on the account when someone is logged in.

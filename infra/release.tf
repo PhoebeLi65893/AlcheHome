@@ -6,6 +6,22 @@
 
 data "google_project" "this" {
   project_id = var.project_id
+
+  # Every plan and apply reads this first, so a wrong combination stops before anything changes.
+  lifecycle {
+    precondition {
+      condition     = (terraform.workspace == "prod") == (var.environment == "prod")
+      error_message = "Workspace and environment do not match. Prod: 'terraform workspace select prod' and -var-file=prod.tfvars. Dev: 'terraform workspace select default' and no -var-file."
+    }
+    precondition {
+      condition     = !(var.environment == "prod" && var.test_mode)
+      error_message = "test_mode must be false in prod: it shows phone verification codes to anyone."
+    }
+    precondition {
+      condition     = var.email_backend != "smtp" || (var.smtp_host != "" && var.email_from != "")
+      error_message = "email_backend = \"smtp\" also needs smtp_host and email_from."
+    }
+  }
 }
 
 locals {
@@ -37,6 +53,11 @@ locals {
       TWILIO_FROM_NUMBER = var.twilio_from_number
       GOOGLE_CLIENT_ID   = var.google_client_id
       FACEBOOK_APP_ID    = var.facebook_app_id
+      EMAIL_BACKEND      = var.email_backend
+      EMAIL_FROM         = var.email_from
+      SMTP_HOST          = var.smtp_host
+      SMTP_PORT          = var.smtp_host != "" ? tostring(var.smtp_port) : ""
+      SMTP_USER          = var.smtp_user
     } : k => v if v != ""
   }
 
@@ -47,6 +68,7 @@ locals {
     TWILIO_AUTH_TOKEN    = var.twilio_auth_token
     GOOGLE_CLIENT_SECRET = var.google_client_secret
     FACEBOOK_APP_SECRET  = var.facebook_app_secret
+    SMTP_PASSWORD        = var.smtp_password
   }
   secret_names = nonsensitive([for k, v in local.secret_values : k if v != ""])
 }

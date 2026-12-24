@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reset password</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0}
+main{max-width:460px;margin:40px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,.06)}
+h2{margin:8px 0 4px;font-size:1.15rem}
+.hide{display:none}
+#ok{color:var(--ok);text-align:center}
+.back{display:block;text-align:center;margin-top:14px}
+</style>
+<link rel="stylesheet" href="theme.css?v=22">
+</head>
+<body>
+<main>
+<h1 class="brand"><svg class="logo" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><path class="ln" d="M5 21 L20 7 L35 21" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="ln" d="M9.5 19.5 V32 a2.5 2.5 0 0 0 2.5 2.5 H28 a2.5 2.5 0 0 0 2.5-2.5 V19.5" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle class="fl" cx="15" cy="26" r="2.6"/><circle class="fl" cx="25" cy="26" r="2.6"/><path class="ln" d="M17.8 26 H22.2" fill="none" stroke-width="2.4" stroke-linecap="round"/><path class="sp" d="M33 2 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5-4 l-4-1.5 l4-1.5 z"/></svg><span class="brand-name">Alche</span></h1>
+<p id="msg"></p>
+<p id="ok"></p>
+
+<section id="forgotBox" class="hide">
+  <h2>Forgot password?</h2>
+  <p class="hint">Enter the email you sign in with. If it has an account, we'll email you a link to choose a new password.</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <button id="forgotBtn" onclick="sendLink()">Send reset link</button>
+</section>
+
+<section id="resetBox" class="hide">
+  <h2>Choose a new password</h2>
+  <p class="hint">At least 10 characters. You'll be signed out on all your other devices.</p>
+  <input id="newPassword" type="password" placeholder="New password (10+ characters)" autocomplete="new-password">
+  <input id="newPassword2" type="password" placeholder="Repeat the new password" autocomplete="new-password">
+  <button id="resetBtn" onclick="saveNew()">Save new password</button>
+</section>
+
+<section id="changeBox" class="hide">
+  <h2>Change password</h2>
+  <p class="hint">You'll stay signed in here and be signed out on all your other devices.</p>
+  <input id="currentPassword" type="password" placeholder="Current password" autocomplete="current-password">
+  <input id="changePassword" type="password" placeholder="New password (10+ characters)" autocomplete="new-password">
+  <input id="changePassword2" type="password" placeholder="Repeat the new password" autocomplete="new-password">
+  <button id="changeBtn" onclick="changeIt()">Change password</button>
+</section>
+
+<a id="back" class="back" href="./">Back to sign in</a>
+</main>
+
+<script src="config.js?v=22"></script>
+<script src="i18n.js?v=22"></script>
+<script>
+// One page for: forgot password (no token), reset from the emailed link (#token=...),
+// and change password while signed in (?mode=change, opened from a profile page in the same tab).
+const API = window.API_BASE || 'http://localhost:8000';
+const $ = id => document.getElementById(id);
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
+const PAGES = { customer: './', handyman: 'handyman.html', ops: 'admin.html' };
+const BY_ROLE = { CUSTOMER: 'customer', HANDYMAN: 'handyman', ADMIN: 'ops' };
+const query = new URLSearchParams(location.search);
+let from = PAGES[query.get('from')] ? query.get('from') : 'customer';
+
+function show(text, ok) {
+  $('msg').textContent = ok ? '' : (text || '');
+  $('ok').textContent = ok ? (text || '') : '';
+}
+function setBack(page, label) {
+  from = page;
+  $('back').href = PAGES[page];
+  $('back').textContent = _(label || 'Back to sign in');
+}
+
+async function api(path, opts = {}) {
+  let res;
+  try {
+    res = await fetch(API + path, opts);
+  } catch (e) {
+    throw Object.assign(new Error(_('Cannot reach the server. Check your connection and try again.')), { status: 0 });
+  }
+  const body = res.status === 204 ? null : await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(I18N.detail(body && body.detail)), { status: res.status });
+  return body;
+}
+
+function samePasswords(a, b) {
+  if ($(a).value.length < 10) { show(_('Password must be at least 10 characters.')); return false; }
+  if ($(a).value !== $(b).value) { show(_('The two passwords do not match.')); return false; }
+  return true;
+}
+
+async function busy(btn, work) {
+  $(btn).disabled = true; show('');
+  try { await work(); } catch (e) { show(e.message); }
+  $(btn).disabled = false;
+}
+
+function sendLink() {
+  busy('forgotBtn', async () => {
+    const email = $('email').value.trim();
+    if (!email) { show(_('Enter a valid email address.')); return; }
+    const r = await api('/auth/password/forgot', {
+      method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ email })
+    });
+    show(I18N.err(r.message), true);
+  });
+}
+
+let token = '';
+function saveNew() {
+  if (!samePasswords('newPassword', 'newPassword2')) return;
+  busy('resetBtn', async () => {
+    const r = await api('/auth/password/reset', {
+      method: 'POST', headers: JSON_HEADERS,
+      body: JSON.stringify({ token, password: $('newPassword').value })
+    });
+    $('resetBox').classList.add('hide');
+    sessionStorage.clear();                       // any old session here is over
+    setBack(BY_ROLE[r.role] || 'customer', 'Log in with your new password');
+    show(_('Your password has been changed. Please log in.'), true);
+  });
+}
+
+function changeIt() {
+  if (!samePasswords('changePassword', 'changePassword2')) return;
+  busy('changeBtn', async () => {
+    const t = await api('/auth/password/change', {
+      method: 'POST',
+      headers: { ...JSON_HEADERS, Authorization: 'Bearer ' + sessionStorage.getItem('access') },
+      body: JSON.stringify({ current_password: $('currentPassword').value, new_password: $('changePassword').value })
+    });
+    sessionStorage.setItem('access', t.access_token);   // this browser keeps a fresh session
+    sessionStorage.setItem('refresh', t.refresh_token);
+    ['currentPassword', 'changePassword', 'changePassword2'].forEach(id => { $(id).value = ''; });
+    $('changeBox').classList.add('hide');
+    setBack(from, 'Back');
+    show(_('Password changed. Your other devices have been signed out.'), true);
+  });
+}
+
+(function init() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  token = hash.get('token') || '';
+  history.replaceState(null, '', location.pathname + location.search);   // keep the token out of history
+  setBack(from);
+  if (token) {
+    $('resetBox').classList.remove('hide');
+  } else if (query.get('mode') === 'change') {
+    if (!sessionStorage.getItem('access')) { show(_('Please log in again.')); return; }
+    setBack(from, 'Back');
+    $('changeBox').classList.remove('hide');
+  } else {
+    $('forgotBox').classList.remove('hide');
+  }
+})();
+</script>
+</body>
+</html>

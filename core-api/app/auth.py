@@ -177,7 +177,8 @@ def current_user(creds: Annotated[HTTPAuthorizationCredentials | None, Depends(b
             conn.execute(
                 text(
                     "SELECT id, role, email, display_name, phone_e164, preferred_channel, "
-                    "language, created_at FROM users WHERE id = :i"
+                    "language, created_at, password_changed_at, "
+                    "password_hash IS NOT NULL AS has_password FROM users WHERE id = :i"
                 ),
                 {"i": payload["sub"]},
             )
@@ -186,7 +187,13 @@ def current_user(creds: Annotated[HTTPAuthorizationCredentials | None, Depends(b
         )
     if user is None:
         raise HTTPException(401, "Unknown user")
-    return dict(user)
+    user = dict(user)
+    changed = user.pop("password_changed_at")
+    # A password change or reset signs out everywhere: older access tokens stop working.
+    issued_ms = payload.get("iat_ms") or int(payload.get("iat", 0)) * 1000
+    if changed is not None and issued_ms < int(changed.timestamp() * 1000):
+        raise HTTPException(401, "Token expired")
+    return user
 
 
 # ---------- Google / Facebook OAuth ----------

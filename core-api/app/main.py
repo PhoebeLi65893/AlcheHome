@@ -18,6 +18,7 @@ from app.config import get_settings
 from app.db import shared_engine
 from app.dispatch import expire_overdue, remind_unanswered
 from app.media import router as media_router
+from app.passwords import router as passwords_router
 from app.pro import router as pro_router
 from app.profile import admin_router as handymen_admin_router
 from app.profile import customer_router as customer_profile_router
@@ -57,7 +58,7 @@ async def lifespan(_app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Alche Home Core API", version="0.17.0", lifespan=lifespan)
+app = FastAPI(title="Alche Home Core API", version="0.18.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -65,6 +66,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Authorization", "Content-Type"],
 )
+app.include_router(passwords_router)
 app.include_router(auth_router)
 app.include_router(chat_router)
 app.include_router(media_router)

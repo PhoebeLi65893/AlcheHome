@@ -20,6 +20,7 @@ class Settings:
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash"
     gemini_timeout_s: float = 20.0
+    gemini_mock: bool = False
     media_backend: str = "local"
     media_dir: str = "./media-data"
     media_bucket: str = ""
@@ -32,6 +33,23 @@ class Settings:
     dispatch_auto: bool = False
     dispatch_timeout_s: float = 0.0
     test_mode: bool = False
+    email_backend: str = "log"
+    email_from: str = "Alche Home <no-reply@localhost>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_starttls: bool = True
+
+    @property
+    def mock_ai(self) -> bool:
+        """GEMINI_MOCK: canned answers instead of Gemini. Local development / TEST_MODE only."""
+        return self.gemini_mock and (self.app_env == "local" or self.test_mode)
+
+    @property
+    def ai_available(self) -> bool:
+        """Whether the assistant features can run (real Gemini key, or the local mock)."""
+        return self.mock_ai or bool(self.gemini_api_key)
 
 
 def _extra_origins() -> list[str]:
@@ -63,6 +81,7 @@ def get_settings() -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY") or "",
         gemini_model=os.getenv("GEMINI_MODEL") or "gemini-3.5-flash",
         gemini_timeout_s=float(os.getenv("GEMINI_TIMEOUT_S") or 20),
+        gemini_mock=(os.getenv("GEMINI_MOCK") or "").lower() in {"1", "true", "yes"},
         media_backend=(os.getenv("MEDIA_BACKEND") or "local").lower(),
         media_dir=os.getenv("MEDIA_DIR") or "./media-data",
         media_bucket=os.getenv("MEDIA_BUCKET") or "",
@@ -75,4 +94,11 @@ def get_settings() -> Settings:
         dispatch_auto=(os.getenv("DISPATCH_AUTO") or "").lower() in {"1", "true", "yes"},
         dispatch_timeout_s=float(os.getenv("DISPATCH_TIMEOUT_S") or 0),
         test_mode=(os.getenv("TEST_MODE") or "").lower() in {"1", "true", "yes"},
+        email_backend=(os.getenv("EMAIL_BACKEND") or "log").lower(),
+        email_from=os.getenv("EMAIL_FROM") or "Alche Home <no-reply@localhost>",
+        smtp_host=os.getenv("SMTP_HOST") or "",
+        smtp_port=int(os.getenv("SMTP_PORT") or 587),
+        smtp_user=os.getenv("SMTP_USER") or "",
+        smtp_password=os.getenv("SMTP_PASSWORD") or "",
+        smtp_starttls=(os.getenv("SMTP_STARTTLS") or "true").lower() not in {"0", "false", "no"},
     )

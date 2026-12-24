@@ -38,7 +38,7 @@ def translate(text: str, target: str) -> str | None:
     """The message in `target` ('en' or 'zh'), or None when it can't be translated."""
     if target not in NAMES or not text.strip():
         return None
-    if not get_settings().gemini_api_key:
+    if not get_settings().ai_available:
         return None
     try:
         result = gemini.generate(

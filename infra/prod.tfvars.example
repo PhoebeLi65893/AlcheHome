@@ -1,0 +1,41 @@
+# Production: www.alchehome.com. Copy to prod.tfvars (git-ignored) and fill in.
+# Use it only in the "prod" workspace; see "Production" in README.md.
+#
+# Terraform also reads terraform.tfvars (dev) every time and this file overrides it, so keep every
+# line below, even the empty ones. A line you delete falls back to the dev value.
+
+project_id  = "your-gcp-project-id"
+region      = "us-west1"
+environment = "prod"
+github_repo = "your-github-user/AlcheHome"
+
+web_domain        = "www.alchehome.com"
+extra_web_origins = []
+
+allow_public_access = true
+test_mode           = false # never true in prod
+dispatch_auto       = true
+min_instances       = 1
+db_tier             = "db-f1-micro" # Google's smallest shared-core size; raise it when real traffic arrives
+
+# AI assistant. Empty: the chat only echoes messages back.
+gemini_api_key = ""
+
+# Text messages. Empty: no phone verification and no texted job offers.
+twilio_account_sid = ""
+twilio_auth_token  = ""
+twilio_from_number = ""
+
+# Email. "log" sends nothing, so "Forgot password?" does not work until this is smtp.
+email_backend = "log"
+email_from    = "Alche Home <no-reply@alchehome.com>"
+smtp_host     = ""
+smtp_port     = 587
+smtp_user     = ""
+smtp_password = ""
+
+# Sign in with Google / Facebook. Empty: email sign-in only.
+google_client_id     = ""
+google_client_secret = ""
+facebook_app_id      = ""
+facebook_app_secret  = ""

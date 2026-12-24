@@ -77,7 +77,7 @@ def respond(
     if category:
         return Reply(emergency_reply(category, lang), emergency=True, source="safety")
     s = get_settings()
-    if not s.gemini_api_key:
+    if not s.ai_available:
         if s.app_env == "local" and latest_text.lower().startswith(DEV_COMMAND):
             return Reply("", source="dev", ticket_request=_dev_ticket(latest_text))
         if want_ticket:

@@ -93,6 +93,30 @@ The sign-in redirects and handyman invite links use this address, and the `run.a
 If you use Google or Facebook sign-in, add the *API* address (`terraform output api_url`) as the redirect base as
 before; the web address does not change that.
 
+## Production (www.alchehome.com)
+
+Prod is a second, separate environment (`alche-prod-...`) with its own database, secrets and monthly cost. Its
+Terraform state lives in the `prod` workspace. Terraform refuses to run if the workspace and environment differ.
+
+```bash
+cd infra
+copy prod.tfvars.example prod.tfvars        # then fill it in; it is git-ignored
+terraform init
+terraform workspace new prod                # first time only; later: terraform workspace select prod
+terraform plan "-var-file=prod.tfvars" "-out=prod.tfplan"   # keep the quotes (PowerShell); must say "0 to change, 0 to destroy" the first time
+terraform apply "prod.tfplan"
+terraform output                            # values for the GitHub "prod" environment and the DNS record
+terraform workspace select default          # back to dev
+```
+
+1. In GitHub, create the `prod` environment (section 2) with prod's own `GCP_WORKLOAD_IDENTITY_PROVIDER` and
+   `GCP_DEPLOYER_SA`, and add required reviewers.
+2. **Actions > Deploy > Run workflow**, environment `prod`. Check the `run.app` address before touching DNS.
+3. In Namecheap **Advanced DNS**, change only the `www` record to the CNAME that Terraform printed. Leave the MX and
+   TXT records alone: they carry the domain's email and Google verification.
+
+The database has deletion protection in prod. Seeding (`scripts.seed`) adds made-up handymen: do not run it in prod.
+
 ## Pause and resume (save money without destroying)
 
 The API instance and the database are billed by the hour. To pause overnight and keep all data:

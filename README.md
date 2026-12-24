@@ -70,6 +70,21 @@ not found, set `GEMINI_MODEL` to a current one (see https://ai.google.dev/gemini
 - If Gemini fails, the user gets a short apology that repeats the 911 reminder, and the chat keeps working.
 - Do not use real personal data while testing: messages are sent to Google's API.
 
+### Testing without spending Gemini tokens (mock AI)
+
+Put `GEMINI_MOCK=1` in `.env` and run `docker compose up -d`. Every Gemini call is then answered by
+`core-api/app/agent/mock.py`: rule-based replies labelled **[Mock AI]**, with no network call and no tokens, even if
+`GEMINI_API_KEY` is also set. It covers the whole flow:
+
+- chat: a short reply with a tip for the detected trade (plumbing, electrical, appliance ...); photos get `Severity: Medium`;
+- Create request: asks for whatever is missing (description, urgency, ZIP; the saved home ZIP counts), then creates the
+  ticket (words like "today"/"asap" -> today, "this week"/"no rush" -> flexible);
+- SMS: summarizes and creates the ticket after the customer replies OK;
+- handyman assistant and message drafts; translations are shown as "(mock translation) ..." with the original text.
+
+The safety rules (gas, fire ...) still run first. The mock only works with `APP_ENV=local` or `TEST_MODE=1`, so a
+deployed environment can never answer customers with it. Remove `GEMINI_MOCK` (or set it empty) to use real Gemini.
+
 ## T7 demo: photo upload and image analysis
 
 In the chat, click **Photo**, pick up to 3 JPEG/PNG/WebP photos (10 MB each), add a note if you like, and send.
@@ -256,3 +271,22 @@ color or shape there once and every page follows. Muse's logo, name and artwork 
 **Logo:** `web/logo.svg` is the Alche mark (a house whose roof is the letter A, two connected dots for the customer and
 the handyman, and a spark for the finished home). The wordmark uses the Fraunces font (`web/fonts`, SIL Open Font
 License), served from our own files. The same SVG is inlined in the page titles (`.brand`) and used as the favicon.
+
+## T13-5 demo: forgot password and password reset
+
+- **Forgot password?** on the customer app, handyman app and ops page opens `web/reset.html`. Enter the email: the
+  answer is always "If that email has an account, we've sent a link", so nobody can learn who is registered.
+- The email holds a single-use link (`reset.html#token=...`, valid 30 minutes, only its hash is stored). Setting the new
+  password signs the account out everywhere: refresh tokens are revoked and older access tokens stop working.
+- Accounts that sign in with Google or Facebook get an email telling them to use that button instead. At most 3 reset
+  emails per account per hour; per-IP limits apply outside local development.
+- **Change password** (profile tab, customer and handyman) needs the current password; that browser stays signed in,
+  all others are signed out.
+- API: `POST /auth/password/forgot`, `POST /auth/password/reset`, `POST /auth/password/change`; `GET /me` now has `has_password`.
+
+**Email.** With `EMAIL_BACKEND=log` (default) nothing is sent: locally the whole email, link included, is printed by
+`docker compose logs core-api`. To send real email set `EMAIL_BACKEND=smtp`, `EMAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_USER`, `SMTP_PASSWORD` in `.env` (for Gmail: smtp.gmail.com, port 587, your address and a Google *app password*).
+
+**Forgot a local test password?** `docker compose exec core-api python -m scripts.set_password me@example.com "new-password-123"`
+(refuses to run unless `APP_ENV=local`).

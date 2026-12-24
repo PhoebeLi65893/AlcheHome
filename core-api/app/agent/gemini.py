@@ -36,6 +36,10 @@ def generate(
     system instructions (for example, that a ticket already exists).
     """
     s = get_settings()
+    if s.mock_ai:
+        from app.agent import mock  # local testing: no network call, no tokens used
+
+        return mock.generate(contents, tools=tools, note=note, system=system)
     system = (system or SYSTEM_PROMPT) + (f"\n\nCurrent situation: {note}" if note else "")
     payload = {
         "systemInstruction": {"parts": [{"text": system}]},

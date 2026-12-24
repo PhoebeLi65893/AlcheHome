@@ -127,3 +127,41 @@ variable "web_domain" {
   type        = string
   default     = ""
 }
+
+variable "email_backend" {
+  description = "log = email is not sent; smtp = send through smtp_host (password reset links need this)"
+  type        = string
+  default     = ""
+  validation {
+    condition     = contains(["", "log", "smtp"], var.email_backend)
+    error_message = "Use log or smtp."
+  }
+}
+
+variable "email_from" {
+  description = "Sender of the app's email, for example Alche Home <no-reply@example.com>"
+  type        = string
+  default     = ""
+}
+
+variable "smtp_host" {
+  type    = string
+  default = ""
+}
+
+variable "smtp_port" {
+  description = "Must be a STARTTLS port (587); the app does not support port 465"
+  type        = number
+  default     = 587
+}
+
+variable "smtp_user" {
+  type    = string
+  default = ""
+}
+
+variable "smtp_password" {
+  type      = string
+  default   = ""
+  sensitive = true
+}

@@ -36,6 +36,7 @@ def create_access_token(user_id: str, role: str) -> str:
         "role": role,
         "type": "access",
         "iat": now,
+        "iat_ms": int(now.timestamp() * 1000),  # precise, to end sessions on password change
         "exp": now + timedelta(minutes=s.access_ttl_min),
     }
     return jwt.encode(payload, s.jwt_secret, algorithm="HS256")
