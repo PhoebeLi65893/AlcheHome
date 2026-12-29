@@ -268,9 +268,10 @@ All three pages (customer, handyman, ops) share one stylesheet, `web/theme.css`,
 near-black text, one blue (`--primary`), soft grey rounded fields and pill buttons in a single centered column. Change a
 color or shape there once and every page follows. Muse's logo, name and artwork are not used.
 
-**Logo:** `web/logo.svg` is the Alche mark (a house whose roof is the letter A, two connected dots for the customer and
-the handyman, and a spark for the finished home). The wordmark uses the Fraunces font (`web/fonts`, SIL Open Font
-License), served from our own files. The same SVG is inlined in the page titles (`.brand`) and used as the favicon.
+**Logo:** the master is `docs/AlcheHome.png`. Its symbol (a roof of squares shaped like the letter A, with a red, amber
+and green bar) is inlined as SVG in the page titles (`.brand`). `web/logo.svg` is a simplified version for the browser
+tab and `web/apple-touch-icon.png` is the phone home-screen icon. The wordmark uses the Fraunces font (`web/fonts`, SIL Open Font
+License), served from our own files.
 
 ## T13-5 demo: forgot password and password reset
 

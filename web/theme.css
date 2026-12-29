@@ -88,20 +88,8 @@ h1.brand {
 
 .brand .logo {
   flex: none;
-  width: 44px;
+  width: 75px;
   height: 44px;
-}
-
-.brand .logo .ln {
-  stroke: var(--primary);
-}
-
-.brand .logo .fl {
-  fill: var(--primary);
-}
-
-.brand .logo .sp {
-  fill: #f5a524;
 }
 
 .brand-sub {
@@ -586,7 +574,7 @@ body.chat-layout:has(#signedIn:not(.hide)) h1 {
 }
 
 body.chat-layout:has(#signedIn:not(.hide)) .brand .logo {
-  width: 34px;
+  width: 58px;
   height: 34px;
 }
 

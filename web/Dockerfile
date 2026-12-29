@@ -5,6 +5,6 @@ ENV PORT=8080 API_BASE=http://localhost:8000
 COPY docker/default.conf.template /etc/nginx/templates/default.conf.template
 COPY docker/40-config.sh /docker-entrypoint.d/40-config.sh
 RUN chmod +x /docker-entrypoint.d/40-config.sh
-COPY *.html *.js *.css *.svg /usr/share/nginx/html/
+COPY *.html *.js *.css *.svg *.png /usr/share/nginx/html/
 COPY fonts /usr/share/nginx/html/fonts
 EXPOSE 8080
