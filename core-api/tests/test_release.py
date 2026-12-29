@@ -270,17 +270,17 @@ def test_page_titles_are_the_short_brand_ready_for_a_logo():
         assert 'class="logo"' in h1 and "<svg" in h1, page  # the mark sits next to the name
         assert f"<title>{name}</title>" in html, page
         assert 'rel="icon"' in html and "logo.svg" in html, page
-        assert 'rel="apple-touch-icon" href="apple-touch-icon.png"' in html, page
+        assert 'rel="apple-touch-icon" href="apple-touch-icon.png?v=3"' in html, page
 
 
 def test_logo_and_wordmark_font_are_shipped_with_the_web_image():
     web = REPO / "web"
     assert (web / "logo.svg").read_text(encoding="utf-8").startswith("<svg")
-    assert (web / "fonts" / "fraunces-latin.woff2").stat().st_size > 10_000
-    assert (web / "fonts" / "OFL-Fraunces.txt").is_file()  # the font's license
+    assert (web / "fonts" / "alche-wordmark.woff2").stat().st_size > 5_000
+    assert (web / "fonts" / "OFL-Alche-Wordmark.txt").is_file()  # the font's license
     dockerfile = (web / "Dockerfile").read_text(encoding="utf-8")
     assert "*.svg" in dockerfile and "fonts" in dockerfile
     assert "*.png" in dockerfile  # the phone home-screen icon
     assert (web / "apple-touch-icon.png").read_bytes().startswith(b"\x89PNG")
     css = (web / "theme.css").read_text(encoding="utf-8")
-    assert 'font-family: "Fraunces"' in css and "fonts/fraunces-latin.woff2" in css
+    assert 'font-family: "Alche Wordmark"' in css and "fonts/alche-wordmark.woff2" in css

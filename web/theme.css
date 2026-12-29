@@ -67,11 +67,11 @@ h1 {
 
 /* ---- the Alche mark and wordmark ---- */
 @font-face {
-  font-family: "Fraunces";
+  font-family: "Alche Wordmark";
   font-style: normal;
-  font-weight: 600;
+  font-weight: 700;
   font-display: swap;
-  src: url("fonts/fraunces-latin.woff2") format("woff2");
+  src: url("fonts/alche-wordmark.woff2") format("woff2");
 }
 
 h1.brand {
@@ -79,17 +79,22 @@ h1.brand {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
-  font-weight: 600;
-  font-size: 2.2rem;
-  letter-spacing: -0.01em;
+  font-family: "Alche Wordmark", "Liberation Sans", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: 0.03em;
   line-height: 1;
 }
 
 .brand .logo {
   flex: none;
-  width: 75px;
+  width: 78px;
   height: 44px;
+}
+
+.brand-name {
+  color: #264d74;
+  text-transform: uppercase;
 }
 
 .brand-sub {
@@ -574,7 +579,7 @@ body.chat-layout:has(#signedIn:not(.hide)) h1 {
 }
 
 body.chat-layout:has(#signedIn:not(.hide)) .brand .logo {
-  width: 58px;
+  width: 60px;
   height: 34px;
 }
 
