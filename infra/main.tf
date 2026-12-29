@@ -250,8 +250,7 @@ resource "google_cloud_run_v2_service" "core_api" {
   # The release pipeline deploys new images and revisions; Terraform keeps the rest.
   lifecycle {
     ignore_changes = [
-      template[0].containers[0].image,
-      template[0].revision,
+      template[0].containers[0].image, # not the revision name: keeping it would reuse the last release's
       client,
       client_version,
     ]

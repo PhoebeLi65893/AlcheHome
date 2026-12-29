@@ -84,6 +84,17 @@ gcloud run services describe "$API_SERVICE" --project "$PROJECT_ID" --region "$R
   --format='value(name)' >/dev/null ||
   fail "$API_SERVICE not found. Create the environment first (terraform apply in infra/)."
 
+# Revision names must be unique. Releasing the same commit again (for example to pick up new
+# settings) gets a time added to its name.
+for service in "$API_SERVICE" "$WEB_SERVICE"; do
+  if gcloud run revisions describe "${service}-${REV}" --project "$PROJECT_ID" --region "$REGION" \
+    --format='value(metadata.name)' >/dev/null 2>&1; then
+    REV="r${SHORT_SHA}-$(date -u +%y%m%d%H%M%S)"
+    echo "This commit was released before; the new revisions are named ${REV}."
+    break
+  fi
+done
+
 log "Building and pushing images"
 docker build -t "$API_IMAGE" ./core-api
 docker build -t "$WEB_IMAGE" ./web
@@ -120,18 +131,27 @@ if ! smoke_api "$API_URL"; then
   fail "The API failed its checks after the switch and was rolled back."
 fi
 
+# Cloud Run gives the API two addresses. The pages must use the one the API knows as its own
+# (API_BASE_URL): Google and Facebook sign-in come back to it, and its cookie is only valid there.
+PUBLIC_API_URL="$(gcloud run services describe "$API_SERVICE" --project "$PROJECT_ID" \
+  --region "$REGION" --format=json | python3 -c '
+import json, sys
+env = json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("env", [])
+print(next((e.get("value", "") for e in env if e["name"] == "API_BASE_URL"), ""))')"
+PUBLIC_API_URL="${PUBLIC_API_URL:-$API_URL}"
+
 log "Deploying the web pages ${WEB_SERVICE}-${REV} with no traffic"
 gcloud run deploy "$WEB_SERVICE" --project "$PROJECT_ID" --region "$REGION" \
   --image "$WEB_IMAGE" --revision-suffix "$REV" --no-traffic --tag candidate \
-  --set-env-vars "API_BASE=${API_URL}" --quiet
+  --set-env-vars "API_BASE=${PUBLIC_API_URL}" --quiet
 WEB_URL="$(service_url "$WEB_SERVICE")"
-smoke_web "$(tag_url "$WEB_URL" candidate)" "$API_URL" ||
+smoke_web "$(tag_url "$WEB_URL" candidate)" "$PUBLIC_API_URL" ||
   fail "The new web revision failed its checks and received no traffic."
 
 WEB_PREVIOUS="$(previous_revision "$WEB_SERVICE")"
 gcloud run services update-traffic "$WEB_SERVICE" --project "$PROJECT_ID" --region "$REGION" \
   --to-latest --quiet
-if ! smoke_web "$WEB_URL" "$API_URL"; then
+if ! smoke_web "$WEB_URL" "$PUBLIC_API_URL"; then
   if [ -n "$WEB_PREVIOUS" ] && [ "$WEB_PREVIOUS" != "${WEB_SERVICE}-${REV}" ]; then
     gcloud run services update-traffic "$WEB_SERVICE" --project "$PROJECT_ID" \
       --region "$REGION" --to-revisions "${WEB_PREVIOUS}=100" --quiet
