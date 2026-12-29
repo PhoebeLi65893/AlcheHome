@@ -32,12 +32,17 @@ locals {
   # With a custom domain, that address is the one people use (sign-in redirects, invite links);
   # the run.app address keeps working and stays an allowed origin.
   web_url = var.web_domain != "" ? "https://${var.web_domain}" : local.run_web_url
+
+  # Prod on www.example.com also answers on plain example.com.
+  bare_domain = local.is_prod && startswith(var.web_domain, "www.") ? trimprefix(var.web_domain, "www.") : ""
+
   # Cloud Run serves a service on two equivalent addresses (the "project number" one above and
   # a short hashed one, which is what the console and gcloud print). Allow both, plus any custom
   # domain, so the pages work whichever address someone opens.
   cors_origins = compact(concat(
     var.extra_web_origins,
     [local.run_web_url, google_cloud_run_v2_service.web.uri],
+    local.bare_domain != "" ? ["https://${local.bare_domain}"] : [],
   ))
 
   # Plain (non-secret) settings for core-api. Empty values are not set at all.
@@ -98,10 +103,11 @@ resource "google_secret_manager_secret_iam_member" "run_optional" {
 
 # ---------- web pages (customer, handyman and ops) ----------
 resource "google_cloud_run_v2_service" "web" {
-  name                = "${local.name}-web"
-  location            = var.region
-  ingress             = "INGRESS_TRAFFIC_ALL"
-  deletion_protection = false # dev only
+  name                 = "${local.name}-web"
+  location             = var.region
+  ingress              = "INGRESS_TRAFFIC_ALL"
+  invoker_iam_disabled = local.public_without_iam
+  deletion_protection  = false # dev only
 
   template {
     service_account = google_service_account.run.email
@@ -133,7 +139,7 @@ resource "google_cloud_run_v2_service" "web" {
 }
 
 resource "google_cloud_run_v2_service_iam_member" "web_public" {
-  count    = var.allow_public_access ? 1 : 0
+  count    = local.public_with_iam ? 1 : 0
   name     = google_cloud_run_v2_service.web.name
   location = var.region
   role     = "roles/run.invoker"
@@ -147,6 +153,19 @@ resource "google_cloud_run_domain_mapping" "web" {
   count    = var.web_domain != "" ? 1 : 0
   location = var.region
   name     = var.web_domain
+
+  metadata {
+    namespace = var.project_id
+  }
+  spec {
+    route_name = google_cloud_run_v2_service.web.name
+  }
+}
+
+resource "google_cloud_run_domain_mapping" "web_bare" {
+  count    = local.bare_domain != "" ? 1 : 0
+  location = var.region
+  name     = local.bare_domain
 
   metadata {
     namespace = var.project_id

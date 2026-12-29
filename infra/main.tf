@@ -2,6 +2,12 @@ locals {
   name    = "${var.name_prefix}-${var.environment}"
   is_prod = var.environment == "prod"
 
+  # How the services are opened to the public. The prod organization only allows its own members in
+  # access policies (domain restricted sharing), so "allUsers" is rejected there. Prod turns off
+  # Cloud Run's caller check instead, as Google recommends; the app does its own sign-in.
+  public_without_iam = var.allow_public_access && local.is_prod
+  public_with_iam    = var.allow_public_access && !local.is_prod
+
   apis = [
     "run.googleapis.com",
     "sqladmin.googleapis.com",
@@ -162,10 +168,11 @@ resource "google_storage_bucket_iam_member" "run_media" {
 
 # ---------- core-api (Cloud Run service) ----------
 resource "google_cloud_run_v2_service" "core_api" {
-  name                = "${local.name}-core-api"
-  location            = var.region
-  ingress             = "INGRESS_TRAFFIC_ALL"
-  deletion_protection = false # dev only
+  name                 = "${local.name}-core-api"
+  location             = var.region
+  ingress              = "INGRESS_TRAFFIC_ALL"
+  invoker_iam_disabled = local.public_without_iam
+  deletion_protection  = false # dev only
 
   template {
     service_account = google_service_account.run.email
@@ -262,7 +269,7 @@ resource "google_cloud_run_v2_service" "core_api" {
 }
 
 resource "google_cloud_run_v2_service_iam_member" "public" {
-  count    = var.allow_public_access ? 1 : 0
+  count    = local.public_with_iam ? 1 : 0
   name     = google_cloud_run_v2_service.core_api.name
   location = var.region
   role     = "roles/run.invoker"

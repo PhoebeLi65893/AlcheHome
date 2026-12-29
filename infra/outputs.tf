@@ -54,3 +54,8 @@ output "web_domain_dns_records" {
   description = "Create these DNS records at your domain provider (Namecheap: Advanced DNS)"
   value       = var.web_domain != "" ? google_cloud_run_domain_mapping.web[0].status[0].resource_records : []
 }
+
+output "bare_domain_dns_records" {
+  description = "Prod: DNS records for the address without www (host @)"
+  value       = local.bare_domain != "" ? google_cloud_run_domain_mapping.web_bare[0].status[0].resource_records : []
+}

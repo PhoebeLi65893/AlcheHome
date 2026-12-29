@@ -112,7 +112,8 @@ terraform workspace select default          # back to dev
 1. In GitHub, create the `prod` environment (section 2) with prod's own `GCP_WORKLOAD_IDENTITY_PROVIDER` and
    `GCP_DEPLOYER_SA`, and add required reviewers.
 2. **Actions > Deploy > Run workflow**, environment `prod`. Check the `run.app` address before touching DNS.
-3. In Namecheap **Advanced DNS**, change only the `www` record to the CNAME that Terraform printed. Leave the MX and
+3. In Namecheap **Advanced DNS**, replace the `www` record with the CNAME in `web_domain_dns_records`, and the `@` A
+   record with the A and AAAA records in `bare_domain_dns_records` (plain alchehome.com). Leave the MX and
    TXT records alone: they carry the domain's email and Google verification.
 
 The database has deletion protection in prod. Seeding (`scripts.seed`) adds made-up handymen: do not run it in prod.
