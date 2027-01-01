@@ -74,11 +74,13 @@ h1 {
   src: url("fonts/alche-wordmark.woff2") format("woff2");
 }
 
+/* As in docs/logo-3.png: the symbol on top, the name centered below it at nearly the same width. */
 h1.brand {
+  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 12px;
   font-family: "Alche Wordmark", "Liberation Sans", Arial, sans-serif;
   font-weight: 700;
   font-size: 2rem;
@@ -88,18 +90,21 @@ h1.brand {
 
 .brand .logo {
   flex: none;
-  width: 78px;
-  height: 44px;
+  width: 121px;
+  height: 68px;
 }
 
 .brand-name {
+  margin-right: -0.03em; /* the spacing after the last letter would push the name off center */
   color: #264d74;
   text-transform: uppercase;
 }
 
+/* "Pro" / "Ops": beside the name, without moving it off center */
 .brand-sub {
-  align-self: flex-end;
-  margin-bottom: 4px;
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% + 68px);
   padding: 3px 9px;
   border-radius: var(--r-pill);
   background: var(--primary-soft);
@@ -252,7 +257,7 @@ select {
   max-width: 100%;
 }
 
-/* ---- navigation: an icon rail on the left, like Muse ---- */
+/* ---- navigation: an icon rail on the left, hidden until the menu button opens it ---- */
 .tabs {
   position: fixed;
   left: 0;
@@ -270,13 +275,68 @@ select {
   background: var(--bg);
   border-right: 1px solid var(--line);
   box-sizing: border-box;
+  visibility: hidden;    /* also keeps the hidden buttons out of the Tab key order */
+  transform: translateX(-100%);
+  transition: transform 0.18s ease, visibility 0.18s;
 }
 
-/* The content makes room for the rail while someone is signed in. */
-body:has(#signedIn:not(.hide)) main,
-body:has(#panel:not(.hide)) main {
-  max-width: 720px;
-  padding-left: 92px;
+.menu-open .tabs {
+  visibility: visible;
+  transform: none;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.12);
+}
+
+/* The menu button (menu.js) stays on top of the open rail, so the same spot closes it. */
+#menuBtn {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 45;
+  width: 48px;
+  height: 48px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#menuBtn:hover,
+.menu-open #menuBtn {
+  background: var(--field);
+}
+
+#menuBtn::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%3E%3Cpath%20d=%22M4%206h16M4%2012h16M4%2018h16%22/%3E%3C/svg%3E") center / 24px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22black%22%20stroke-width=%222%22%20stroke-linecap=%22round%22%3E%3Cpath%20d=%22M4%206h16M4%2012h16M4%2018h16%22/%3E%3C/svg%3E") center / 24px no-repeat;
+}
+
+/* Unread messages: the count is on the hidden rail, so the button shows a dot. */
+body:not(.menu-open):has(#msgBadge:not(.hide)) #menuBtn::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs {
+    transition: none;
+  }
 }
 
 .tab {
@@ -579,8 +639,13 @@ body.chat-layout:has(#signedIn:not(.hide)) h1 {
 }
 
 body.chat-layout:has(#signedIn:not(.hide)) .brand .logo {
-  width: 60px;
-  height: 34px;
+  width: 57px;
+  height: 32px;
+}
+
+body.chat-layout:has(#signedIn:not(.hide)) h1.brand {
+  gap: 6px;
+  font-size: 0.95rem;
 }
 
 body.chat-layout #signedIn:not(.hide) {

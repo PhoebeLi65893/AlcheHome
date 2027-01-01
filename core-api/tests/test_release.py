@@ -224,6 +224,20 @@ def test_navigation_is_an_icon_rail_on_the_left():
     assert "aria-label" in i18n  # the words stay available as labels and tooltips
 
 
+def test_navigation_is_hidden_until_the_menu_button_is_pressed():
+    web = REPO / "web"
+    css = (web / "theme.css").read_text(encoding="utf-8")
+    rail = css[css.index(".tabs {") : css.index(".tab {")]
+    assert "visibility: hidden" in rail and ".menu-open .tabs {" in rail
+    assert "#menuBtn {" in rail and "#msgBadge:not(.hide)) #menuBtn::after" in rail
+    js = (web / "menu.js").read_text(encoding="utf-8")
+    assert "aria-expanded" in js and "Escape" in js
+    assert "'Menu': '菜单'" in (web / "i18n.js").read_text(encoding="utf-8")
+    for page in ["index.html", "handyman.html", "admin.html"]:
+        html = (web / page).read_text(encoding="utf-8")
+        assert html.index('src="i18n.js') < html.index('src="menu.js'), page
+
+
 @pytest.mark.parametrize(
     ("page", "ids"),
     [

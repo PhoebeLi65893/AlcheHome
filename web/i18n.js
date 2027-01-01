@@ -7,7 +7,7 @@
   const ZH = {
     // ---- shared ----
     'Log in': '登录', 'Log out': '退出登录', 'Email': '邮箱', 'Password': '密码', 'Send': '发送',
-    'Refresh': '刷新', 'Messages': '消息', 'Assistant': '助手', 'Jobs': '工单', 'Profile': '资料',
+    'Menu': '菜单', 'Refresh': '刷新', 'Messages': '消息', 'Assistant': '助手', 'Jobs': '工单', 'Profile': '资料',
     'Confirm': '确认', 'Discard': '放弃', 'Choose': '选择', 'Assign': '分配', 'Approve': '批准',
     'Suspend': '暂停', 'Accept': '接单', 'Decline': '拒绝', 'Closed': '已关闭', 'Today': '今天',
     'Yesterday': '昨天', 'You': '你', 'Request failed': '请求失败', 'Failed to fetch': '无法连接到服务器',
