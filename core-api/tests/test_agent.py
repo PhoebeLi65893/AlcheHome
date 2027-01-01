@@ -94,6 +94,70 @@ def test_gemini_client_builds_request_and_parses_reply(monkeypatch):
     assert captured["json"]["contents"][0]["role"] == "user"
 
 
+def _config_sent(monkeypatch, model, **kw):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setenv("GEMINI_MODEL", model)
+    sent = {}
+
+    def fake_post(url, headers, json, timeout):
+        sent.update(json["generationConfig"], timeout=timeout)
+        return FakeResponse({"candidates": [{"content": {"parts": [{"text": "ok"}]}}]})
+
+    monkeypatch.setattr(gemini.httpx, "post", fake_post)
+    gemini.generate([], **kw)
+    return sent
+
+
+def test_new_models_get_a_thinking_level_and_room_to_answer(monkeypatch):
+    sent = _config_sent(monkeypatch, "gemini-3.8-flash", thinking="medium")
+    assert sent["thinkingConfig"] == {"thinkingLevel": "medium"}
+    assert sent["maxOutputTokens"] >= 8000 and sent["timeout"] >= 45
+    assert "temperature" not in sent  # deprecated for Gemini 3 models
+    assert _config_sent(monkeypatch, "gemini-3.8-flash")["thinkingConfig"]["thinkingLevel"] == "low"
+
+
+def test_older_models_are_not_sent_a_thinking_level(monkeypatch):
+    assert "thinkingConfig" not in _config_sent(monkeypatch, "gemini-2.5-flash")
+
+
+@pytest.mark.parametrize(("channel", "level"), [("WEB", "medium"), ("SMS", "low")])
+def test_web_chat_thinks_more_than_sms(monkeypatch, channel, level):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    seen = {}
+
+    def fake(contents, **kw):
+        seen.update(kw)
+        return gemini.GeminiResult("ok")
+
+    monkeypatch.setattr(gemini, "generate", fake)
+    service.respond([row("USER", "my AC does not cool")], "my AC does not cool", channel=channel)
+    assert seen["thinking"] == level
+    assert ("under 300 characters" in seen["note"]) == (channel == "SMS")
+
+
+def test_markdown_is_removed_but_lines_and_numbers_stay():
+    raw = "## Causes\n\n1. **Dirty filter**: 2 * 3 ft\n* Check it\n\n\n\n- Done"
+    assert service.plain_text(raw) == "Causes\n\n1. Dirty filter: 2 * 3 ft\n- Check it\n\n- Done"
+
+
+def test_prompt_scales_length_and_keeps_the_safety_rules():
+    from app.agent.prompt import SYSTEM_PROMPT
+
+    assert "2 to 4 sentences" in SYSTEM_PROMPT and "200 to 350 words" in SYSTEM_PROMPT
+    assert "120 words" not in SYSTEM_PROMPT
+    # The role: a renovation coordinator who never repeats itself and asks one question at most.
+    for phrase in (
+        "renovation and delivery coordinator",
+        "at most one specific question",
+        "never 您",
+    ):
+        assert phrase in SYSTEM_PROMPT
+    # It must not claim things the app cannot do.
+    assert "You cannot contact a crew" in SYSTEM_PROMPT
+    for rule in ("live electricity, gas lines, or climbing on a roof", "call 911 first"):
+        assert rule in SYSTEM_PROMPT
+
+
 def test_gemini_client_raises_on_blocked_or_empty_reply(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     monkeypatch.setattr(

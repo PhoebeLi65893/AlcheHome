@@ -40,7 +40,7 @@ services:
       FACEBOOK_APP_ID: ${FACEBOOK_APP_ID:-}
       FACEBOOK_APP_SECRET: ${FACEBOOK_APP_SECRET:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       GEMINI_MOCK: ${GEMINI_MOCK:-}
       EMAIL_BACKEND: ${EMAIL_BACKEND:-log}
       EMAIL_FROM: ${EMAIL_FROM:-Alche Home <no-reply@localhost>}

@@ -102,7 +102,7 @@ def test_assistant_is_told_the_saved_zip_and_not_to_ask(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     seen = {}
 
-    def fake(contents, tools=None, note="", system=None):
+    def fake(contents, tools=None, note="", system=None, thinking="low"):
         seen["note"] = note
         return gemini.GeminiResult("ok")
 
@@ -131,7 +131,7 @@ def test_ticket_uses_the_saved_zip_when_the_model_leaves_it_out(world, monkeypat
     monkeypatch.setattr(
         gemini,
         "generate",
-        lambda contents, tools=None, note="", system=None: gemini.GeminiResult(
+        lambda contents, tools=None, note="", system=None, thinking="low": gemini.GeminiResult(
             "Creating it.", gemini.FunctionCall(TOOL_NAME, dict(args))
         ),
     )
@@ -156,7 +156,7 @@ def test_without_a_saved_zip_the_ticket_still_needs_one(world, monkeypatch):  # 
     monkeypatch.setattr(
         gemini,
         "generate",
-        lambda contents, tools=None, note="", system=None: gemini.GeminiResult(
+        lambda contents, tools=None, note="", system=None, thinking="low": gemini.GeminiResult(
             "", gemini.FunctionCall(TOOL_NAME, dict(args))
         ),
     )

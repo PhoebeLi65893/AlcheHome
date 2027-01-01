@@ -18,8 +18,8 @@ class Settings:
     facebook_app_id: str = ""
     facebook_app_secret: str = ""
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-3.5-flash"
-    gemini_timeout_s: float = 20.0
+    gemini_model: str = "gemini-3.8-flash"
+    gemini_timeout_s: float = 60.0
     gemini_mock: bool = False
     media_backend: str = "local"
     media_dir: str = "./media-data"
@@ -79,8 +79,8 @@ def get_settings() -> Settings:
         facebook_app_id=os.getenv("FACEBOOK_APP_ID") or "",
         facebook_app_secret=os.getenv("FACEBOOK_APP_SECRET") or "",
         gemini_api_key=os.getenv("GEMINI_API_KEY") or "",
-        gemini_model=os.getenv("GEMINI_MODEL") or "gemini-3.5-flash",
-        gemini_timeout_s=float(os.getenv("GEMINI_TIMEOUT_S") or 20),
+        gemini_model=os.getenv("GEMINI_MODEL") or "gemini-3.8-flash",
+        gemini_timeout_s=float(os.getenv("GEMINI_TIMEOUT_S") or 60),
         gemini_mock=(os.getenv("GEMINI_MOCK") or "").lower() in {"1", "true", "yes"},
         media_backend=(os.getenv("MEDIA_BACKEND") or "local").lower(),
         media_dir=os.getenv("MEDIA_DIR") or "./media-data",

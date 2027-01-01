@@ -216,7 +216,7 @@ def test_sms_uses_gemini_with_sms_note_and_can_create_ticket(outbox, monkeypatch
         ),
     ]
 
-    def fake(contents, tools=None, note=""):
+    def fake(contents, tools=None, note="", thinking="low"):
         calls.append(note)
         return results[len(calls) - 1]
 

@@ -1,4 +1,5 @@
 import logging
+import re
 from dataclasses import dataclass
 
 import httpx
@@ -26,17 +27,18 @@ SMS_NOTE = (
     "HELP are reserved by the SMS provider). Only after they agree, call create_repair_ticket."
 )
 WEB_CHAT_NOTE = (
-    "The customer is chatting in the app. Focus on understanding the problem and giving "
-    "technical suggestions. Do not ask for their ZIP code or how urgent it is, and do not offer "
-    "to create a repair request: the app has a Create request button they press when ready. "
+    "The customer is chatting in the app. Focus on understanding what they need, sorting out "
+    "the scope and giving practical advice. Do not ask for their ZIP code or how urgent it is, "
+    "and do not offer to create a repair request: the app has a Create request button they "
+    "press when ready. "
     "Do not call create_repair_ticket."
 )
 WANT_TICKET_NOTE = (
     "The customer pressed the Create request button. Use everything said so far. If you know "
     "the type of repair, can write a short description of the problem, know how urgent it is "
     "and have their 5-digit ZIP code, call create_repair_ticket now without asking for "
-    "confirmation. Otherwise do not call it: ask only for the missing details (at most two "
-    "short questions, plain text) and say you will create the request as soon as you have them."
+    "confirmation. Otherwise do not call it: ask for the missing details in one "
+    "short question (plain text) and say you will create the request as soon as you have them."
 )
 
 
@@ -46,6 +48,14 @@ class Reply:
     emergency: bool = False
     source: str = "gemini"  # safety | gemini | echo | fallback | dev
     ticket_request: dict | None = None  # arguments for create_repair_ticket, still unchecked
+
+
+def plain_text(text: str) -> str:
+    """Remove markdown the model may add anyway: the chat and SMS show plain text."""
+    text = re.sub(r"^[ \t]*#{1,6}[ \t]+", "", text, flags=re.M)
+    text = re.sub(r"^([ \t]*)[*•][ \t]+", r"\1- ", text, flags=re.M)
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def _dev_ticket(latest_text: str) -> dict:
@@ -103,18 +113,22 @@ def respond(
         notes.append(i18n.t(lang, "note_lang"))
     note = " ".join(notes)
     try:
-        result = gemini.generate(build_contents(history, images), tools=tools, note=note)
+        result = gemini.generate(
+            build_contents(history, images),
+            tools=tools,
+            note=note,
+            thinking="low" if channel == "SMS" else "medium",
+        )
     except gemini.GeminiError as e:
         logger.warning("Gemini call failed: %s", e)
         return Reply(i18n.t(lang, "fallback"), source="fallback")
     except httpx.HTTPError as e:
         logger.warning("Gemini call failed: %s", type(e).__name__)
         return Reply(i18n.t(lang, "fallback"), source="fallback")
+    answer = plain_text(result.text)
     call = result.function_call
     if call and call.name == TOOL_NAME and may_create:
-        return Reply(result.text, ticket_request=call.args)
+        return Reply(answer, ticket_request=call.args)
     if call:
         logger.warning("Gemini called an unknown function: %s", call.name[:50])
-    return Reply(
-        result.text or i18n.t(lang, "fallback"), source="gemini" if result.text else "fallback"
-    )
+    return Reply(answer or i18n.t(lang, "fallback"), source="gemini" if answer else "fallback")

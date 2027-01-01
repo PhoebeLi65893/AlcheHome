@@ -66,7 +66,9 @@ not found, set `GEMINI_MODEL` to a current one (see https://ai.google.dev/gemini
 - The safety layer (`app/agent/safety.py`) checks every message first with fixed rules (gas, carbon monoxide, fire,
   sparking wiring, water near electricity, structural collapse). A match returns fixed 911 guidance instantly,
   never calls Gemini, and is stored with `messages.flag = 'EMERGENCY'` (shown in red).
-- Otherwise the last 20 messages go to Gemini Flash with the intake instructions in `app/agent/prompt.py`.
+- Otherwise the last 20 messages go to Gemini 3.8 Flash with the intake instructions in `app/agent/prompt.py`. It
+  judges the question itself: simple ones get 2 to 4 sentences, problems and photos about 200 to 350 words. SMS replies
+  stay under 300 characters.
 - If Gemini fails, the user gets a short apology that repeats the 911 reminder, and the chat keeps working.
 - Do not use real personal data while testing: messages are sent to Google's API.
 

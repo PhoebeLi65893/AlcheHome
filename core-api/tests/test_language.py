@@ -94,7 +94,7 @@ def test_assistant_reply_language_follows_the_user(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     seen = {}
 
-    def fake(contents, tools=None, note="", system=None):
+    def fake(contents, tools=None, note="", system=None, thinking="low"):
         seen["note"] = note
         return gemini.GeminiResult("ok")
 

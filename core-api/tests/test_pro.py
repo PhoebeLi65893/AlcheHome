@@ -36,7 +36,7 @@ def fake_gemini(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     calls = []
 
-    def fake(contents, tools=None, note="", system=None):
+    def fake(contents, tools=None, note="", system=None, thinking="low"):
         calls.append({"contents": contents, "tools": tools, "note": note, "system": system})
         return gemini.GeminiResult("Check the trap and bring a roll of PTFE tape.")
 

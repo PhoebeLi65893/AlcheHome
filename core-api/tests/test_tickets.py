@@ -51,7 +51,7 @@ def gemini_calls(monkeypatch):
         calls: list = []
         next = gemini.GeminiResult("How can I help?")
 
-        def __call__(self, contents, tools=None, note=""):
+        def __call__(self, contents, tools=None, note="", thinking="low"):
             self.calls.append({"contents": contents, "tools": tools, "note": note})
             return self.next
 

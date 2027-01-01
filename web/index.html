@@ -542,7 +542,12 @@ async function sendMessage() {
     // Reuse the local previews for the photos we just sent.
     media_ids.forEach((id, i) => { photoUrls[id] = files[i].url; });
     mine.remove(); thinking.remove();
-    data.messages.forEach(m => addBubble(m));
+    const shown = data.messages.map(m => addBubble(m));
+    const last = shown[shown.length - 1], box = $('chat');
+    // A long answer: show its beginning, so the customer reads from the top.
+    if (last && last.offsetHeight > box.clientHeight) {
+      box.scrollTop += last.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+    }
   } catch (e) {
     mine.remove(); thinking.remove();
     input.value = body;               // give the text and photos back so nothing is lost
