@@ -13,7 +13,7 @@ BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 
 
 # Includes the model's hidden thinking, so it is far above the length of any visible answer.
-MAX_OUTPUT_TOKENS = 8192
+MAX_OUTPUT_TOKENS = 16384
 
 
 def _supports_thinking_level(model: str) -> bool:

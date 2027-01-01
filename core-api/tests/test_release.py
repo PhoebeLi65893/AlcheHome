@@ -267,6 +267,16 @@ def test_chat_opens_with_a_greeting_and_the_input_sits_at_the_bottom():
     assert "你想改善或修理家里的哪些地方" in zh
 
 
+def test_assistant_formatting_never_builds_html_from_text():
+    web = REPO / "web"
+    js = (web / "format.js").read_text(encoding="utf-8")
+    for unsafe in ["innerHTML", "insertAdjacentHTML", "document.write", "DOMParser"]:
+        assert unsafe not in js, unsafe
+    html = (web / "index.html").read_text(encoding="utf-8")
+    assert "format.js" in html and "m.sender === 'BOT'" in html
+    assert "AlcheFormat.render(d, m.body)" in html
+
+
 def test_greeting_uses_the_customers_name():
     html = (REPO / "web" / "index.html").read_text(encoding="utf-8")
     assert "Hi {name}! I am your Alche Home assistant" in html

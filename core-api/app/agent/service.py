@@ -51,7 +51,7 @@ class Reply:
 
 
 def plain_text(text: str) -> str:
-    """Remove markdown the model may add anyway: the chat and SMS show plain text."""
+    """Remove markdown for SMS. The web chat shows it formatted (web/format.js)."""
     text = re.sub(r"^[ \t]*#{1,6}[ \t]+", "", text, flags=re.M)
     text = re.sub(r"^([ \t]*)[*•][ \t]+", r"\1- ", text, flags=re.M)
     text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
@@ -125,7 +125,7 @@ def respond(
     except httpx.HTTPError as e:
         logger.warning("Gemini call failed: %s", type(e).__name__)
         return Reply(i18n.t(lang, "fallback"), source="fallback")
-    answer = plain_text(result.text)
+    answer = plain_text(result.text) if channel == "SMS" else result.text.strip()
     call = result.function_call
     if call and call.name == TOOL_NAME and may_create:
         return Reply(answer, ticket_request=call.args)

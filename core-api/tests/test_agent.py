@@ -140,10 +140,22 @@ def test_markdown_is_removed_but_lines_and_numbers_stay():
     assert service.plain_text(raw) == "Causes\n\n1. Dirty filter: 2 * 3 ft\n- Check it\n\n- Done"
 
 
+@pytest.mark.parametrize(
+    ("channel", "shown"), [("WEB", "## Causes\n\n**Filter**"), ("SMS", "Causes\n\nFilter")]
+)
+def test_formatting_is_kept_for_the_web_and_removed_for_sms(monkeypatch, channel, shown):
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    answer = gemini.GeminiResult("## Causes\n\n**Filter**\n")
+    monkeypatch.setattr(gemini, "generate", lambda c, **kw: answer)
+    reply = service.respond([row("USER", "no cooling")], "no cooling", channel=channel)
+    assert reply.text == shown
+
+
 def test_prompt_scales_length_and_keeps_the_safety_rules():
     from app.agent.prompt import SYSTEM_PROMPT
 
-    assert "2 to 4 sentences" in SYSTEM_PROMPT and "200 to 350 words" in SYSTEM_PROMPT
+    for length in ("2 to 4 sentences", "250 to 500 words", "500 to 900 words"):
+        assert length in " ".join(SYSTEM_PROMPT.split())
     assert "120 words" not in SYSTEM_PROMPT
     # The role: a renovation coordinator who never repeats itself and asks one question at most.
     for phrase in (

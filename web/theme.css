@@ -513,6 +513,54 @@ body:not(.menu-open):has(#msgBadge:not(.hide)) #menuBtn::after {
   border-radius: 20px;
 }
 
+/* The assistant's formatted replies (format.js) */
+.bubble.rich {
+  white-space: normal;
+  line-height: 1.5;
+}
+
+.rich > * {
+  margin: 0 0 10px;
+}
+
+.rich > :last-child {
+  margin-bottom: 0;
+}
+
+.rich h3 {
+  margin: 16px 0 6px;
+  color: var(--text);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.rich > h3:first-child {
+  margin-top: 0;
+}
+
+.rich ol,
+.rich ul {
+  padding-left: 1.4em;
+}
+
+.rich li {
+  margin: 0 0 6px;
+}
+
+.rich li > ol,
+.rich li > ul {
+  margin: 4px 0 0;
+}
+
+.rich strong {
+  font-weight: 600;
+}
+
+.rich.EMERGENCY h3 {
+  color: inherit;
+}
+
 .USER,
 .ai-log .USER,
 .msgs-body .bubble.mine,
